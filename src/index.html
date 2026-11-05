@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0c0b">
+<title>Cocktail Lab · 调酒实验台</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="boot-warn" id="boot-warn" hidden></div>
+<script>
+  /* 若 1.5 秒后 app.js 仍未成功启动，就把提示显出来，避免出现「空白页面」 */
+  setTimeout(function () {
+    var w = document.getElementById('boot-warn');
+    if (w && !window.__APP_OK) {
+      w.hidden = false;
+      w.innerHTML = '页面没能启动：脚本没有运行。<br>请用 Safari 或 Chrome 直接打开这个文件，而不是在聊天窗口或文件预览里查看。';
+    }
+  }, 1500);
+</script>
+
+<header class="top">
+  <div class="brand">
+    <div class="mark">CL</div>
+    <div class="brand-text">
+      <h1>Cocktail Lab</h1>
+      <p>调酒实验台 · 选材料、定手法，实时算出这杯酒的风味与分数</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="preset-wrap">
+      <span>从经典开始</span>
+      <button class="preset-btn" id="preset-btn" type="button" aria-haspopup="dialog">
+        <b id="preset-label">得其利</b>
+        <i id="preset-meta">酸型</i>
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <button class="btn" id="save" type="button">保存特调</button>
+    <button class="btn ghost" id="random" type="button">随机一杯</button>
+    <button class="btn ghost" id="clear" type="button">清空</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="builder">
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2><em>01</em> 材料</h2>
+        <span class="hint" id="vol-hint">0 ml</span>
+      </div>
+      <div id="items" class="items"></div>
+      <div class="adder">
+        <button class="btn add-open" id="add-btn" type="button">＋ 加入材料</button>
+        <span class="adder-hint">按类别挑，点一下加一份，可以反复加</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2><em>02</em> 加工方式</h2>
+        <span class="hint" id="tech-hint"></span>
+      </div>
+      <div class="tech-grid" id="tech-grid"></div>
+      <div class="tech-params">
+        <label class="slider-label">
+          <span id="time-label">时长</span>
+          <input type="range" id="time" min="6" max="20" step="1" value="12">
+          <b id="time-val">12 秒</b>
+        </label>
+        <label class="check" id="dry-wrap"><input type="checkbox" id="dry"> <span>干摇（先不加冰摇）</span></label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2><em>03</em> 冰 · 杯 · 装饰</h2></div>
+      <div class="field">
+        <span class="field-label">冰</span>
+        <div class="seg" id="ice-seg"></div>
+      </div>
+      <div class="field">
+        <span class="field-label">杯型</span>
+        <select id="glass"></select>
+      </div>
+      <div class="field">
+        <span class="field-label">装饰</span>
+        <select id="garnish"></select>
+      </div>
+      <div class="field">
+        <span class="field-label">喝法</span>
+        <label class="check inline"><input type="checkbox" id="onice"> <span>杯中留冰（出杯后还会继续化水）</span></label>
+      </div>
+    </div>
+
+    <details class="how">
+      <summary>分数是怎么算的</summary>
+      <div class="how-body">
+        <p>五维加权：<b>平衡 30</b> · <b>结构与层次 25</b> · <b>温度与稀释 20</b> · <b>质地 15</b> · <b>干净度 10</b>。</p>
+        <p>「温度与稀释」= 手法匹配 35% + <b>化水 45%</b> + 出杯温度 10% + 杯型 10%。化水按风格有目标区间（酸型 20–25%、烈酒型 18–22%、长饮 10–20%、甜香 22–30%）；偏离目标 2.5 个百分点以上，总分封顶 92；偏离 8 个百分点以上直接判缺陷（78 / 84 分）。</p>
+        <p>平衡看酸甜比、苦味的对抗作用、酒精度与风味浓度；结构看基酒、桥接、收尾和风味家族数量；温度与稀释看手法是否匹配材料、稀释率是否落在该风格的区间、杯型是否合适；质地看每 100 ml 的口感重量；干净度是一票否决项。</p>
+        <p>出现结絮、气泡被摇掉、苦艾过量这类硬伤时，总分会被直接封顶，先修硬伤再谈比例。</p>
+        <p>这是一套启发式模型，用来比较两杯酒的差别、判断该往哪个方向调，不能替代你亲自喝一口。</p>
+      </div>
+    </details>
+
+    <p class="build">build 2026-11-05 · 化水 · 配方菜单 v6</p>
+  </section>
+
+  <aside class="result" id="result"></aside>
+</main>
+
+<div class="picker-backdrop" id="picker-backdrop" hidden></div>
+<div class="picker" id="picker" role="dialog" aria-modal="true" aria-label="选择材料" hidden>
+  <div class="picker-head">
+    <input id="picker-search" type="search" placeholder="搜索材料，例如 金酒 / 青柠" autocomplete="off" autocorrect="off" spellcheck="false">
+    <button class="picker-close" id="picker-close" type="button">完成</button>
+  </div>
+  <div class="picker-body" id="picker-body"></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<div class="picker-backdrop" id="save-backdrop" hidden></div>
+<div class="picker save-sheet" id="save-sheet" role="dialog" aria-modal="true" aria-label="保存特调" hidden>
+  <div class="picker-head">
+    <h4 class="sheet-title">保存为特调</h4>
+    <button class="picker-close" id="save-close" type="button">取消</button>
+  </div>
+  <div class="sheet-body">
+    <div class="save-preview" id="save-preview"></div>
+    <label class="save-label" for="save-name">名字</label>
+    <input class="save-name" id="save-name" type="text" maxlength="24" placeholder="留空就用推荐名" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div class="name-ideas" id="name-ideas"></div>
+  </div>
+  <div class="sheet-foot">
+    <button class="btn danger" id="save-delete" type="button" hidden>删除这条</button>
+    <button class="btn" id="save-confirm" type="button">保存</button>
+  </div>
+</div>
+
+<div class="picker-backdrop" id="menu-backdrop" hidden></div>
+<div class="picker menu-sheet" id="menu-sheet" role="dialog" aria-modal="true" aria-label="配方菜单" hidden>
+  <div class="picker-head">
+    <h4 class="sheet-title">配方</h4>
+    <button class="picker-close" id="menu-close" type="button">关闭</button>
+  </div>
+  <div class="menu-body" id="menu-body"></div>
+</div>
+
+<div class="picker-backdrop" id="detail-backdrop" hidden></div>
+<div class="picker detail-sheet" id="detail-sheet" role="dialog" aria-modal="true" aria-label="配方详情" hidden>
+  <div class="picker-head">
+    <h4 class="sheet-title" id="detail-title">配方详情</h4>
+    <button class="picker-close" id="detail-close" type="button">关闭</button>
+  </div>
+  <div class="detail-body" id="detail-body"></div>
+  <div class="sheet-foot">
+    <button class="btn" id="detail-load" type="button">开始调这杯</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

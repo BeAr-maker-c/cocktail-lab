@@ -1,0 +1,3085 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0c0b">
+<title>Cocktail Lab · 调酒实验台</title>
+<style>
+/* ============================================================
+   Cocktail Lab · 调酒实验台
+   ============================================================ */
+
+:root {
+  --bg: #0e0c0b;
+  --bg2: #141110;
+  --panel: #191512;
+  --panel-2: #211c18;
+  --line: rgba(255, 240, 220, .085);
+  --line-2: rgba(255, 240, 220, .16);
+  --ink: #f3eadf;
+  --muted: #a2948a;
+  --dim: #776b62;
+  --amber: #d79a54;
+  --amber-hi: #f2c489;
+  --green: #86b483;
+  --red: #dd7a6d;
+  --serif: "Iowan Old Style", "Palatino Linotype", "Songti SC", "Noto Serif SC", Georgia, serif;
+  --sans: "Inter", -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: "SF Mono", ui-monospace, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  background:
+    radial-gradient(900px 420px at 18% -8%, rgba(215, 154, 84, .16), transparent 60%),
+    radial-gradient(700px 380px at 92% 0%, rgba(140, 90, 60, .12), transparent 55%),
+    var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+button, select, input { font-family: inherit; font-size: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.chip, .tech, .seg button { touch-action: manipulation; }
+h1, h2, h3, h4 { margin: 0; font-weight: 600; }
+
+/* ---------------- 顶栏 ---------------- */
+.top {
+  display: flex; flex-wrap: wrap; gap: 18px;
+  align-items: center; justify-content: space-between;
+  padding: 26px 32px 22px;
+  max-width: 1400px; margin: 0 auto;
+}
+
+.brand { display: flex; align-items: center; gap: 14px; }
+
+.mark {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: grid; place-items: center;
+  background: linear-gradient(150deg, #f0c089, #b9752f);
+  color: #2a1a09; font-family: var(--serif); font-weight: 700; font-size: 17px;
+  letter-spacing: .02em;
+  box-shadow: 0 6px 18px rgba(215, 154, 84, .25);
+}
+
+.brand-text h1 {
+  font-family: var(--serif); font-size: 25px; letter-spacing: -.01em; line-height: 1.1;
+}
+.brand-text p { margin: 3px 0 0; color: var(--dim); font-size: 12.5px; }
+
+.top-actions { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+
+.preset-wrap { display: flex; flex-direction: column; gap: 5px; }
+.preset-wrap span { font-size: 11px; letter-spacing: .12em; color: var(--dim); text-transform: uppercase; }
+
+select {
+  appearance: none;
+  background: var(--panel-2) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%23a2948a' stroke-width='1.6' stroke-linecap='round'/></svg>") no-repeat right 10px center;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  padding: 9px 32px 9px 12px;
+  min-width: 190px;
+  outline: none;
+  transition: border-color .15s;
+}
+select:hover { border-color: rgba(215, 154, 84, .45); }
+select:focus-visible { border-color: var(--amber); }
+
+.btn {
+  background: var(--amber); color: #2a1a09;
+  border: 1px solid transparent; border-radius: 9px;
+  padding: 9px 16px; font-weight: 600; font-size: 13px;
+  transition: transform .12s, background .15s;
+}
+.btn:hover { background: var(--amber-hi); }
+.btn:active { transform: translateY(1px); }
+.btn.ghost {
+  background: transparent; color: var(--ink);
+  border: 1px solid var(--line-2); font-weight: 500;
+}
+.btn.ghost:hover { border-color: var(--amber); color: var(--amber-hi); }
+
+/* ---------------- 配方按钮与菜单 ---------------- */
+.preset-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--panel-2); border: 1px solid var(--line-2);
+  border-radius: 9px; padding: 8px 12px; min-width: 220px;
+  text-align: left; transition: border-color .15s;
+}
+.preset-btn:hover { border-color: rgba(215, 154, 84, .45); }
+.preset-btn b { font-size: 13.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preset-btn i { font-style: normal; font-size: 11px; color: var(--dim); margin-left: auto; white-space: nowrap; }
+.preset-btn svg { flex: 0 0 auto; color: var(--dim); }
+
+.saved-title { font-size: 10.5px; letter-spacing: .12em; color: var(--dim); text-transform: uppercase; }
+.saved-title b { font-family: var(--mono); color: var(--amber-hi); font-size: 12px; margin-left: 4px; }
+.mini-seg { display: flex; border: 1px solid var(--line-2); border-radius: 8px; overflow: hidden; }
+.mini-seg button { background: transparent; border: none; color: var(--muted); font-size: 12px; padding: 6px 12px; }
+.mini-seg button[aria-pressed="true"] { background: rgba(215, 154, 84, .16); color: var(--amber-hi); }
+
+.menu-body { overflow-y: auto; padding: 4px 14px 16px; -webkit-overflow-scrolling: touch; }
+.menu-tools {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 0 8px;
+  background: linear-gradient(180deg, var(--panel) 78%, rgba(25, 21, 18, .92));
+}
+.menu-tools .saved-title { margin-right: auto; }
+.menu-tools select { min-width: 106px; padding: 5px 26px 5px 10px; font-size: 12px; border-radius: 8px; }
+.menu-list { display: flex; flex-direction: column; }
+.menu-item { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); }
+.menu-item:last-child { border-bottom: none; }
+.menu-item.is-cur { background: rgba(215, 154, 84, .06); }
+.mi-pick {
+  flex: 1; display: flex; align-items: center; gap: 10px;
+  background: transparent; border: none; text-align: left;
+  padding: 11px 4px; min-width: 0;
+}
+.mi-main { min-width: 0; flex: 1; }
+.mi-main b {
+  display: block; font-size: 13.5px; font-weight: 550;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mi-main i {
+  display: block; font-style: normal; font-size: 11px; color: var(--dim); margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mi-score { font-family: var(--mono); font-size: 13px; color: var(--amber-hi); }
+.mi-del {
+  flex: 0 0 auto; background: transparent; border: none; color: var(--dim);
+  font-size: 16px; padding: 0 8px; line-height: 1;
+}
+.mi-del:hover { color: var(--red); }
+.mi-del.armed { color: var(--red); font-size: 12px; font-weight: 600; padding: 0 10px; }
+.menu-group {
+  font-size: 10.5px; letter-spacing: .12em; color: var(--dim);
+  text-transform: uppercase; padding: 16px 4px 6px;
+}
+.menu-empty { font-size: 12.5px; color: var(--dim); padding: 14px 4px 4px; }
+
+/* ---------------- 配方详情 ---------------- */
+.mi-info {
+  flex: 0 0 auto; align-self: center;
+  width: 24px; height: 24px; margin: 0 6px;
+  background: transparent; border: 1px solid var(--line-2);
+  border-radius: 50%; color: var(--dim); line-height: 1;
+  font-size: 12px; font-style: italic; font-family: Georgia, "Times New Roman", serif;
+  transition: color .12s, border-color .12s;
+}
+.mi-info:hover { color: var(--amber-hi); border-color: var(--amber); }
+
+.detail-sheet { max-height: min(80vh, 700px); }
+.detail-body { overflow-y: auto; padding: 14px 20px 6px; -webkit-overflow-scrolling: touch; }
+.detail-en { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+.detail-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0 14px; }
+.detail-chips span {
+  font-size: 11px; color: var(--muted); border: 1px solid var(--line-2);
+  border-radius: 20px; padding: 2px 9px;
+}
+.detail-text { font-size: 12.8px; line-height: 1.9; color: var(--muted); margin: 0 0 16px; }
+.detail-h {
+  font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--dim); margin-bottom: 4px;
+}
+.detail-list { list-style: none; margin: 0 0 8px; padding: 0; }
+.detail-list li {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12.5px;
+}
+.detail-list li:last-child { border-bottom: none; }
+.detail-list li span { color: var(--ink); }
+.detail-list li i { font-style: normal; font-family: var(--mono); color: var(--amber-hi); }
+.detail-sheet .sheet-foot { border-top: 1px solid var(--line); }
+.detail-sheet .sheet-foot .btn { flex: 1; }
+
+/* ---------------- 布局 ---------------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 430px;
+  gap: 22px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 32px 70px;
+  align-items: start;
+}
+
+.builder { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .022), transparent 40%), var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 18px 20px 20px;
+}
+
+.panel-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; margin-bottom: 14px;
+}
+.panel-head h2 { font-size: 14.5px; letter-spacing: .02em; }
+.panel-head h2 em {
+  font-style: normal; font-family: var(--mono); font-size: 11px;
+  color: var(--amber); margin-right: 9px; letter-spacing: .06em;
+}
+.hint { font-size: 12px; color: var(--dim); font-family: var(--mono); }
+
+/* ---------------- 材料行 ---------------- */
+.items { display: flex; flex-direction: column; }
+
+.ing {
+  display: flex; align-items: center; gap: 14px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ing:last-child { border-bottom: none; }
+
+.ing-name { flex: 1 1 auto; min-width: 0; }
+.ing-name b { display: block; font-weight: 550; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ing-name span { display: block; color: var(--dim); font-size: 11px; letter-spacing: .03em; }
+
+.ing input[type="range"] { flex: 1.25 1 0; min-width: 70px; }
+
+.ing-amt {
+  flex: 0 0 auto; width: 62px; text-align: right;
+  font-family: var(--mono); font-size: 13px; color: var(--amber-hi);
+}
+.ing-amt i { font-style: normal; color: var(--dim); font-size: 10.5px; margin-left: 2px; }
+
+.ing-rm {
+  flex: 0 0 auto; width: 24px; height: 24px; border-radius: 7px;
+  background: transparent; border: 1px solid transparent;
+  color: var(--dim); font-size: 15px; line-height: 1;
+  display: grid; place-items: center;
+}
+.ing-rm:hover { color: var(--red); border-color: rgba(221, 122, 109, .4); }
+
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  height: 22px; background: transparent; outline: none;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px; border-radius: 3px;
+  background: rgba(255, 240, 220, .14);
+}
+input[type="range"]::-moz-range-track {
+  height: 3px; border-radius: 3px; background: rgba(255, 240, 220, .14);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--amber-hi); border: 2px solid #1a1512;
+  margin-top: -5px; box-shadow: 0 0 0 3px rgba(215, 154, 84, .16);
+  transition: box-shadow .15s;
+}
+input[type="range"]::-webkit-slider-thumb:hover { box-shadow: 0 0 0 5px rgba(215, 154, 84, .22); }
+input[type="range"]::-moz-range-thumb {
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--amber-hi); border: 2px solid #1a1512;
+}
+
+.adder { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.add-open { flex: 0 0 auto; }
+.adder-hint { font-size: 11.5px; color: var(--dim); }
+
+.empty-note {
+  color: var(--dim); font-size: 13px; padding: 18px 0 8px; text-align: center;
+  border: 1px dashed var(--line-2); border-radius: 11px; margin-bottom: 4px;
+}
+
+/* ---------------- 手法 ---------------- */
+.tech-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+.tech {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px 12px;
+  text-align: left;
+  transition: border-color .15s, background .15s, transform .1s;
+}
+.tech:hover { border-color: rgba(215, 154, 84, .4); }
+.tech .t-icon { display: block; width: 20px; height: 20px; margin-bottom: 7px; color: var(--amber); }
+.tech .t-icon svg { width: 20px; height: 20px; display: block; }
+.tech .t-label { display: block; font-size: 13px; font-weight: 550; }
+.tech .t-en { display: block; font-size: 10px; color: var(--dim); letter-spacing: .08em; text-transform: uppercase; }
+.tech[aria-pressed="true"] {
+  border-color: var(--amber);
+  background: linear-gradient(180deg, rgba(215, 154, 84, .16), rgba(215, 154, 84, .05));
+  box-shadow: 0 0 0 1px rgba(215, 154, 84, .35) inset;
+}
+
+.tech-params {
+  display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+  margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
+}
+.slider-label { display: flex; align-items: center; gap: 10px; flex: 1 1 220px; }
+.slider-label span { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.slider-label input { flex: 1; min-width: 80px; }
+.slider-label b { font-family: var(--mono); font-size: 12.5px; color: var(--amber-hi); white-space: nowrap; }
+
+.check { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+.check input { accent-color: var(--amber); width: 14px; height: 14px; }
+.check.hide { display: none; }
+
+/* ---------------- 冰 / 杯 ---------------- */
+.field { display: flex; align-items: center; gap: 14px; padding: 7px 0; }
+.field-label { flex: 0 0 44px; font-size: 12.5px; color: var(--muted); }
+.field select { flex: 1; min-width: 0; }
+
+.seg { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
+.seg button {
+  flex: 1 1 auto;
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 10px; font-size: 12.5px; color: var(--muted);
+  transition: all .15s;
+}
+.seg button:hover { border-color: rgba(215, 154, 84, .4); }
+.seg button[aria-pressed="true"] {
+  color: var(--ink); border-color: var(--amber);
+  background: rgba(215, 154, 84, .14);
+}
+
+/* ---------------- 说明 ---------------- */
+.how { border-top: 1px solid var(--line); padding-top: 8px; }
+.how summary {
+  cursor: pointer; font-size: 12.5px; color: var(--dim);
+  list-style: none; padding: 6px 0;
+}
+.how summary::-webkit-details-marker { display: none; }
+.how summary::before { content: "+ "; color: var(--amber); }
+.how[open] summary::before { content: "− "; }
+.how-body p { margin: 8px 0; font-size: 12.5px; color: var(--muted); line-height: 1.75; }
+.how-body b { color: var(--amber-hi); font-weight: 550; }
+
+/* ============================================================
+   结果栏
+   ============================================================ */
+.result {
+  position: sticky; top: 18px;
+  display: flex; flex-direction: column; gap: 14px;
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+}
+.result::-webkit-scrollbar { width: 6px; }
+.result::-webkit-scrollbar-thumb { background: rgba(255, 240, 220, .12); border-radius: 6px; }
+
+.card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .025), transparent 42%), var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 18px 20px;
+}
+
+/* 分数卡 */
+.score-card { display: flex; align-items: center; gap: 18px; }
+.ring-wrap { position: relative; flex: 0 0 118px; width: 118px; height: 118px; }
+.ring { width: 118px; height: 118px; transform: rotate(-90deg); }
+.ring .bg { fill: none; stroke: rgba(255, 240, 220, .08); stroke-width: 7; }
+.ring .fg {
+  fill: none; stroke: var(--amber); stroke-width: 7; stroke-linecap: round;
+  transition: stroke-dashoffset .55s cubic-bezier(.3, .8, .3, 1), stroke .3s;
+  filter: drop-shadow(0 0 6px rgba(215, 154, 84, .3));
+}
+.ring-num {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.ring-num b { font-family: var(--serif); font-size: 36px; line-height: 1; letter-spacing: -.02em; }
+.ring-num span { font-size: 10px; color: var(--dim); letter-spacing: .1em; margin-top: 3px; }
+
+.score-meta { min-width: 0; }
+.grade-row { display: flex; align-items: center; gap: 9px; }
+.grade {
+  font-family: var(--serif); font-size: 26px; line-height: 1; color: var(--amber-hi);
+}
+.grade-tag {
+  font-size: 10.5px; letter-spacing: .1em; padding: 3px 7px; border-radius: 5px;
+  border: 1px solid var(--line-2); color: var(--muted); text-transform: uppercase;
+}
+.verdict { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.style-chip {
+  display: inline-block; margin-top: 9px;
+  font-size: 11px; color: var(--amber-hi);
+  border: 1px solid rgba(215, 154, 84, .35); background: rgba(215, 154, 84, .1);
+  padding: 2px 8px; border-radius: 20px;
+}
+
+/* 五维 */
+.card h3 {
+  font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--dim); margin-bottom: 13px; font-weight: 600;
+}
+.dims { display: flex; flex-direction: column; gap: 10px; }
+.dim-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; }
+.dim-top span { color: var(--muted); }
+.dim-top b { font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
+.dim-top b i { font-style: normal; color: var(--dim); font-size: 10.5px; margin-left: 5px; }
+.bar { height: 5px; border-radius: 5px; background: rgba(255, 240, 220, .07); margin-top: 5px; overflow: hidden; }
+.bar > i {
+  display: block; height: 100%; border-radius: 5px;
+  background: linear-gradient(90deg, #b9752f, var(--amber-hi));
+  transition: width .45s cubic-bezier(.3, .8, .3, 1);
+}
+.bar.low > i { background: linear-gradient(90deg, #a84b40, var(--red)); }
+
+/* 风味 */
+.flavor-head {
+  font-family: var(--serif); font-size: 20px; line-height: 1.25; margin-bottom: 8px;
+}
+.flavor-text { margin: 0 0 12px; font-size: 12.8px; color: var(--muted); line-height: 1.75; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  font-size: 11.5px; padding: 3px 9px; border-radius: 20px;
+  border: 1px solid var(--line-2); color: var(--ink);
+  background: rgba(255, 240, 220, .03);
+}
+.tag.hot { border-color: rgba(215, 154, 84, .45); color: var(--amber-hi); background: rgba(215, 154, 84, .09); }
+
+.radar-wrap { display: flex; gap: 14px; align-items: center; }
+.radar { flex: 0 0 152px; }
+.radar-labels { font-size: 9.5px; fill: var(--dim); font-family: var(--sans); }
+
+/* 数据 */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.stat b { display: block; font-family: var(--mono); font-size: 15px; color: var(--ink); letter-spacing: -.02em; }
+.stat span { display: block; font-size: 10.5px; color: var(--dim); margin-top: 2px; }
+
+/* ---------------- 化水 ---------------- */
+.dim-sub { font-size: 10.5px; color: var(--dim); margin-top: 6px; letter-spacing: .01em; }
+.dim-sub b { color: var(--amber-hi); font-weight: 550; }
+.dim-sub b.weak { color: var(--red); }
+
+.stat b.dil-val.under { color: var(--amber-hi); }
+.stat b.dil-val.over { color: var(--red); }
+.stat b.dil-val.in { color: var(--green); }
+
+.dil { margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--line); }
+.dil-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 10.5px; letter-spacing: .08em; color: var(--dim); margin-bottom: 4px;
+}
+.dil-tag {
+  font-size: 10px; padding: 2px 8px; border-radius: 20px;
+  border: 1px solid var(--line-2); letter-spacing: .04em; white-space: nowrap;
+}
+.dil-tag.in { color: var(--green); border-color: rgba(134, 180, 131, .4); background: rgba(134, 180, 131, .1); }
+.dil-tag.under { color: var(--amber-hi); border-color: rgba(215, 154, 84, .4); background: rgba(215, 154, 84, .1); }
+.dil-tag.over { color: var(--red); border-color: rgba(221, 122, 109, .4); background: rgba(221, 122, 109, .1); }
+
+.dil-svg { width: 100%; height: auto; display: block; margin-top: 6px; }
+.dil-axis { font-size: 8.5px; fill: var(--dim); font-family: var(--mono); }
+.dil-hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.7; }
+
+.check.inline { flex: 1; }
+
+/* 硬伤 */
+.caps {
+  border: 1px solid rgba(221, 122, 109, .35);
+  background: rgba(221, 122, 109, .08);
+  border-radius: 11px; padding: 11px 13px; margin-bottom: 10px;
+}
+.caps b { color: var(--red); font-size: 12px; letter-spacing: .06em; }
+.caps p { margin: 4px 0 0; font-size: 12.5px; color: #e8b5ac; }
+
+/* 建议 */
+.advice { display: flex; flex-direction: column; gap: 9px; }
+.adv {
+  border: 1px solid var(--line);
+  border-radius: 11px; padding: 11px 13px;
+  background: rgba(255, 240, 220, .015);
+}
+.adv.dim-hard { border-color: rgba(221, 122, 109, .35); background: rgba(221, 122, 109, .06); }
+.adv-top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+.adv-dim {
+  font-size: 10px; letter-spacing: .08em; color: var(--dim);
+  border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px;
+}
+.adv h4 { font-size: 13px; font-weight: 600; }
+.adv p { margin: 3px 0 8px; font-size: 12px; color: var(--muted); line-height: 1.65; }
+.adv-fix {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 12px;
+}
+.adv-fix span { color: var(--amber-hi); }
+.adv-fix b { font-family: var(--mono); color: var(--green); font-size: 11.5px; font-weight: 500; }
+
+.projected {
+  margin: 12px 0 0; padding-top: 11px; border-top: 1px solid var(--line);
+  font-size: 12.5px; color: var(--muted);
+}
+.projected b { font-family: var(--mono); color: var(--amber-hi); font-size: 14px; }
+
+.settled {
+  border: 1px solid rgba(134, 180, 131, .3);
+  background: rgba(134, 180, 131, .07);
+  border-radius: 11px; padding: 13px 14px;
+  font-size: 12.8px; color: #bcd6b9; line-height: 1.7;
+}
+
+.empty-result { text-align: center; padding: 46px 20px; color: var(--dim); }
+.empty-result .big { font-family: var(--serif); font-size: 22px; color: var(--muted); margin-bottom: 8px; }
+.empty-result p { margin: 0; font-size: 12.5px; }
+
+/* 动画 */
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.card { animation: rise .35s ease; }
+
+/* ---------------- 材料选择面板 ---------------- */
+[hidden] { display: none !important; }
+
+.boot-warn {
+  margin: 16px 32px; padding: 14px 16px;
+  border: 1px solid rgba(221, 122, 109, .5);
+  background: rgba(221, 122, 109, .12);
+  color: #f0c2ba; border-radius: 12px; font-size: 13px; line-height: 1.7;
+}
+
+.picker-backdrop {
+  position: fixed; inset: 0; z-index: 40;
+  background: rgba(8, 6, 5, .62);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+
+.picker {
+  position: fixed; z-index: 50;
+  left: 50%; bottom: 24px; transform: translateX(-50%);
+  width: min(620px, calc(100vw - 32px));
+  max-height: min(72vh, 620px);
+  display: flex; flex-direction: column;
+  background: var(--panel); border: 1px solid var(--line-2);
+  border-radius: 16px; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+}
+
+.picker-head {
+  display: flex; gap: 10px; padding: 12px 14px; align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.picker-head input {
+  flex: 1; min-width: 0;
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 9px; padding: 9px 12px; font-size: 16px; outline: none;
+}
+.picker-head input:focus { border-color: var(--amber); }
+.picker-close {
+  background: transparent; border: 1px solid var(--line-2);
+  color: var(--ink); border-radius: 9px; padding: 9px 14px; font-size: 13px;
+}
+.picker-close:hover { border-color: var(--amber); color: var(--amber-hi); }
+
+.picker-body { overflow-y: auto; padding: 6px 14px 16px; -webkit-overflow-scrolling: touch; }
+.pick-group { padding: 10px 0 4px; }
+.pick-group h5 { margin: 0 0 8px; font-size: 11px; letter-spacing: .12em; color: var(--dim); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.chip {
+  display: inline-flex; align-items: baseline; gap: 7px;
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 10px; padding: 9px 12px; min-height: 40px;
+  color: var(--ink); font-size: 13px;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color .12s, background .12s, transform .08s;
+}
+.chip b { font-weight: 550; }
+.chip i { font-style: normal; font-size: 10.5px; color: var(--dim); font-family: var(--mono); }
+.chip:active { transform: scale(.97); border-color: var(--amber); background: rgba(215, 154, 84, .12); }
+.chip:active i { color: var(--amber-hi); }
+
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+  z-index: 60; background: rgba(30, 24, 20, .96);
+  border: 1px solid rgba(215, 154, 84, .4); color: var(--amber-hi);
+  padding: 9px 16px; border-radius: 30px; font-size: 12.5px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .5); pointer-events: none;
+}
+
+/* ---------------- 保存特调弹层 ---------------- */
+.sheet-title { flex: 1; font-size: 15px; font-weight: 600; }
+.sheet-body { padding: 16px 16px 4px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto; }
+.save-preview { display: flex; align-items: baseline; gap: 8px; }
+.save-preview b { font-family: var(--serif); font-size: 30px; line-height: 1; color: var(--amber-hi); letter-spacing: -.02em; }
+.save-preview span { font-size: 13px; color: var(--amber); }
+.save-preview em { font-style: normal; margin-left: auto; font-size: 12px; color: var(--muted); }
+.save-label { font-size: 10.5px; letter-spacing: .12em; color: var(--dim); text-transform: uppercase; }
+.save-name {
+  width: 100%; background: var(--panel-2); border: 1px solid var(--line-2);
+  border-radius: 9px; padding: 11px 12px; font-size: 16px; outline: none;
+}
+.save-name:focus { border-color: var(--amber); }
+.name-ideas { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 6px; }
+.idea {
+  background: rgba(215, 154, 84, .08); border: 1px solid rgba(215, 154, 84, .28);
+  color: var(--amber-hi); border-radius: 20px; padding: 5px 11px; font-size: 12px;
+}
+.idea:hover { background: rgba(215, 154, 84, .16); }
+.sheet-foot { display: flex; gap: 9px; padding: 12px 16px 16px; border-top: 1px solid var(--line); }
+.sheet-foot .btn { flex: 1; }
+.btn.danger { background: transparent; border: 1px solid rgba(221, 122, 109, .45); color: var(--red); }
+.btn.danger.armed { background: rgba(221, 122, 109, .16); }
+
+.build { margin: 18px 0 0; font-size: 11px; color: var(--dim); letter-spacing: .04em; }
+
+/* 面板打开时，提示条挪到顶部，避免盖住材料 */
+body.picker-open .toast { top: 16px; bottom: auto; }
+
+@media (max-width: 700px) {
+  .picker {
+    left: 0; bottom: 0; transform: none; width: 100%;
+    max-height: 82vh; border-radius: 18px 18px 0 0;
+    border-left: none; border-right: none; border-bottom: none;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  body.picker-open { overflow: hidden; }
+  .toast { bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .adder-hint { flex: 1 1 100%; }
+}
+
+/* ---------------- 响应式 ---------------- */
+@media (max-width: 1080px) {
+  .layout { grid-template-columns: 1fr; padding: 0 20px 60px; }
+  .result { position: static; max-height: none; overflow: visible; }
+  .top { padding: 20px; }
+}
+
+@media (max-width: 700px) {
+  body { font-size: 13.5px; }
+  .top-actions { width: 100%; }
+  .preset-wrap { flex: 1 1 100%; }
+  .preset-wrap select,
+  .preset-btn { width: 100%; min-width: 0; }
+  .tech-grid { grid-template-columns: repeat(2, 1fr); }
+  .ing { flex-wrap: wrap; gap: 8px 12px; }
+  .ing-name { flex: 1 0 100%; }
+  .ing-name span { display: inline; margin-left: 6px; }
+  .ing-amt { width: 50px; }
+  .stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .score-card { gap: 12px; }
+  .ring-wrap, .ring { width: 104px; height: 104px; }
+  .radar-wrap { flex-direction: column; align-items: stretch; }
+  .radar { align-self: center; }
+}
+
+</style>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0e0c0b">
+</head>
+<body>
+
+<div class="boot-warn" id="boot-warn" hidden></div>
+<script>
+  /* 若 1.5 秒后 app.js 仍未成功启动，就把提示显出来，避免出现「空白页面」 */
+  setTimeout(function () {
+    var w = document.getElementById('boot-warn');
+    if (w && !window.__APP_OK) {
+      w.hidden = false;
+      w.innerHTML = '页面没能启动：脚本没有运行。<br>请用 Safari 或 Chrome 直接打开这个文件，而不是在聊天窗口或文件预览里查看。';
+    }
+  }, 1500);
+</script>
+
+<header class="top">
+  <div class="brand">
+    <div class="mark">CL</div>
+    <div class="brand-text">
+      <h1>Cocktail Lab</h1>
+      <p>调酒实验台 · 选材料、定手法，实时算出这杯酒的风味与分数</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="preset-wrap">
+      <span>从经典开始</span>
+      <button class="preset-btn" id="preset-btn" type="button" aria-haspopup="dialog">
+        <b id="preset-label">得其利</b>
+        <i id="preset-meta">酸型</i>
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <button class="btn" id="save" type="button">保存特调</button>
+    <button class="btn ghost" id="random" type="button">随机一杯</button>
+    <button class="btn ghost" id="clear" type="button">清空</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="builder">
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2><em>01</em> 材料</h2>
+        <span class="hint" id="vol-hint">0 ml</span>
+      </div>
+      <div id="items" class="items"></div>
+      <div class="adder">
+        <button class="btn add-open" id="add-btn" type="button">＋ 加入材料</button>
+        <span class="adder-hint">按类别挑，点一下加一份，可以反复加</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2><em>02</em> 加工方式</h2>
+        <span class="hint" id="tech-hint"></span>
+      </div>
+      <div class="tech-grid" id="tech-grid"></div>
+      <div class="tech-params">
+        <label class="slider-label">
+          <span id="time-label">时长</span>
+          <input type="range" id="time" min="6" max="20" step="1" value="12">
+          <b id="time-val">12 秒</b>
+        </label>
+        <label class="check" id="dry-wrap"><input type="checkbox" id="dry"> <span>干摇（先不加冰摇）</span></label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2><em>03</em> 冰 · 杯 · 装饰</h2></div>
+      <div class="field">
+        <span class="field-label">冰</span>
+        <div class="seg" id="ice-seg"></div>
+      </div>
+      <div class="field">
+        <span class="field-label">杯型</span>
+        <select id="glass"></select>
+      </div>
+      <div class="field">
+        <span class="field-label">装饰</span>
+        <select id="garnish"></select>
+      </div>
+      <div class="field">
+        <span class="field-label">喝法</span>
+        <label class="check inline"><input type="checkbox" id="onice"> <span>杯中留冰（出杯后还会继续化水）</span></label>
+      </div>
+    </div>
+
+    <details class="how">
+      <summary>分数是怎么算的</summary>
+      <div class="how-body">
+        <p>五维加权：<b>平衡 30</b> · <b>结构与层次 25</b> · <b>温度与稀释 20</b> · <b>质地 15</b> · <b>干净度 10</b>。</p>
+        <p>「温度与稀释」= 手法匹配 35% + <b>化水 45%</b> + 出杯温度 10% + 杯型 10%。化水按风格有目标区间（酸型 20–25%、烈酒型 18–22%、长饮 10–20%、甜香 22–30%）；偏离目标 2.5 个百分点以上，总分封顶 92；偏离 8 个百分点以上直接判缺陷（78 / 84 分）。</p>
+        <p>平衡看酸甜比、苦味的对抗作用、酒精度与风味浓度；结构看基酒、桥接、收尾和风味家族数量；温度与稀释看手法是否匹配材料、稀释率是否落在该风格的区间、杯型是否合适；质地看每 100 ml 的口感重量；干净度是一票否决项。</p>
+        <p>出现结絮、气泡被摇掉、苦艾过量这类硬伤时，总分会被直接封顶，先修硬伤再谈比例。</p>
+        <p>这是一套启发式模型，用来比较两杯酒的差别、判断该往哪个方向调，不能替代你亲自喝一口。</p>
+      </div>
+    </details>
+
+    <p class="build">build 2026-11-05 · 化水 · 配方菜单 v6</p>
+  </section>
+
+  <aside class="result" id="result"></aside>
+</main>
+
+<div class="picker-backdrop" id="picker-backdrop" hidden></div>
+<div class="picker" id="picker" role="dialog" aria-modal="true" aria-label="选择材料" hidden>
+  <div class="picker-head">
+    <input id="picker-search" type="search" placeholder="搜索材料，例如 金酒 / 青柠" autocomplete="off" autocorrect="off" spellcheck="false">
+    <button class="picker-close" id="picker-close" type="button">完成</button>
+  </div>
+  <div class="picker-body" id="picker-body"></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<div class="picker-backdrop" id="save-backdrop" hidden></div>
+<div class="picker save-sheet" id="save-sheet" role="dialog" aria-modal="true" aria-label="保存特调" hidden>
+  <div class="picker-head">
+    <h4 class="sheet-title">保存为特调</h4>
+    <button class="picker-close" id="save-close" type="button">取消</button>
+  </div>
+  <div class="sheet-body">
+    <div class="save-preview" id="save-preview"></div>
+    <label class="save-label" for="save-name">名字</label>
+    <input class="save-name" id="save-name" type="text" maxlength="24" placeholder="留空就用推荐名" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div class="name-ideas" id="name-ideas"></div>
+  </div>
+  <div class="sheet-foot">
+    <button class="btn danger" id="save-delete" type="button" hidden>删除这条</button>
+    <button class="btn" id="save-confirm" type="button">保存</button>
+  </div>
+</div>
+
+<div class="picker-backdrop" id="menu-backdrop" hidden></div>
+<div class="picker menu-sheet" id="menu-sheet" role="dialog" aria-modal="true" aria-label="配方菜单" hidden>
+  <div class="picker-head">
+    <h4 class="sheet-title">配方</h4>
+    <button class="picker-close" id="menu-close" type="button">关闭</button>
+  </div>
+  <div class="menu-body" id="menu-body"></div>
+</div>
+
+<div class="picker-backdrop" id="detail-backdrop" hidden></div>
+<div class="picker detail-sheet" id="detail-sheet" role="dialog" aria-modal="true" aria-label="配方详情" hidden>
+  <div class="picker-head">
+    <h4 class="sheet-title" id="detail-title">配方详情</h4>
+    <button class="picker-close" id="detail-close" type="button">关闭</button>
+  </div>
+  <div class="detail-body" id="detail-body"></div>
+  <div class="sheet-foot">
+    <button class="btn" id="detail-load" type="button">开始调这杯</button>
+  </div>
+</div>
+
+<script>
+/*
+ * Cocktail Lab · 材料与配方数据
+ * ------------------------------------------------------------
+ * 每种材料的数值都是「每 30 ml」的感官强度（0–10），
+ * 由引擎按实际用量换算成整杯的浓度，再进入评分。
+ *   sweet 甜感 / acid 酸感 / bitter 苦感 / aroma 香气强度 / body 口感重量
+ */
+(function (root) {
+  'use strict';
+
+  /* ============================= 材料 ============================= */
+
+  const ING = {
+    /* ---------- 基酒 ---------- */
+    rum_white: {
+      name: '白朗姆', en: 'White Rum', cat: 'spirit', abv: 40,
+      sweet: 1.5, acid: 0, bitter: 0, aroma: 4.2, body: 2.8,
+      fam: ['甘蔗'], tags: { 甘蔗: 3.0, 香草: 1.0, 柑橘: 0.6 },
+      note: '甘蔗清甜、酒体轻，几乎不抢味，是最百搭的基酒'
+    },
+    rum_aged: {
+      name: '陈年朗姆', en: 'Aged Rum', cat: 'spirit', abv: 40,
+      sweet: 2.8, acid: 0, bitter: 0, aroma: 6.2, body: 4.8,
+      fam: ['甘蔗', '木质'], tags: { 甘蔗: 2.8, 香草: 3.0, 焦糖: 2.2, 香料: 1.6 },
+      note: '桶陈带来香草、焦糖和酯香，是热带风格的主角'
+    },
+    gin: {
+      name: '金酒', en: 'Gin', cat: 'spirit', abv: 40,
+      sweet: 0.6, acid: 0, bitter: 0.4, aroma: 6.4, body: 2.4,
+      fam: ['草本', '柑橘'], tags: { 杜松: 4.2, 草本: 2.2, 柑橘皮: 1.8 },
+      note: '杜松子为主，草本与柑橘皮支撑，干型、锋利'
+    },
+    vodka: {
+      name: '伏特加', en: 'Vodka', cat: 'spirit', abv: 40,
+      sweet: 0.4, acid: 0, bitter: 0, aroma: 1.4, body: 1.8,
+      fam: ['中性'], tags: { 中性: 2.0 },
+      note: '中性酒精，只提供力度，风味全靠其他材料'
+    },
+    bourbon: {
+      name: '波本威士忌', en: 'Bourbon', cat: 'spirit', abv: 45,
+      sweet: 2.6, acid: 0, bitter: 0.3, aroma: 6.6, body: 4.2,
+      fam: ['木质', '香草'], tags: { 香草: 4.0, 焦糖: 3.0, 橡木: 2.2 },
+      note: '玉米带来甜感，新桶给香草与焦糖，酒体饱满'
+    },
+    rye: {
+      name: '黑麦威士忌', en: 'Rye Whiskey', cat: 'spirit', abv: 45,
+      sweet: 1.6, acid: 0, bitter: 0.4, aroma: 6.2, body: 4.0,
+      fam: ['辛香', '木质'], tags: { 辛香: 4.0, 橡木: 2.2, 焦糖: 1.2 },
+      note: '比波本更干、更辛辣，适合需要「骨架感」的酒'
+    },
+    scotch: {
+      name: '苏格兰威士忌', en: 'Scotch', cat: 'spirit', abv: 43,
+      sweet: 1.6, acid: 0, bitter: 0.3, aroma: 5.4, body: 3.6,
+      fam: ['谷物', '蜂蜜'], tags: { 谷物: 2.6, 蜂蜜: 2.2, 烟熏: 0.8 },
+      note: '谷物与蜂蜜，轻微烟熏，比波本更收敛'
+    },
+    scotch_peat: {
+      name: '泥煤威士忌', en: 'Peated Scotch', cat: 'spirit', abv: 46,
+      sweet: 1.0, acid: 0, bitter: 0.3, aroma: 9.2, body: 4.2,
+      fam: ['烟熏'], tags: { 烟熏: 6.0, 碘: 2.6, 泥煤: 4.0 },
+      note: '酚类带来的烟熏、碘味，一点点就能改变整杯酒的走向'
+    },
+    tequila: {
+      name: '龙舌兰', en: 'Tequila', cat: 'spirit', abv: 40,
+      sweet: 1.0, acid: 0, bitter: 0.2, aroma: 5.2, body: 3.0,
+      fam: ['植物'], tags: { 植物: 4.0, 泥土: 2.0, 柑橘: 0.8 },
+      note: '青草与泥土的植物感，和青柠、盐是天然搭档'
+    },
+    cognac: {
+      name: '干邑', en: 'Cognac', cat: 'spirit', abv: 40,
+      sweet: 2.6, acid: 0, bitter: 0.2, aroma: 7.0, body: 4.0,
+      fam: ['葡萄', '木质'], tags: { 葡萄: 3.2, 橡木: 2.8, 香草: 1.8 },
+      note: '葡萄与橡木，圆润优雅，适合加一点橙香'
+    },
+    pisco: {
+      name: '皮斯科', en: 'Pisco', cat: 'spirit', abv: 40,
+      sweet: 2.0, acid: 0, bitter: 0, aroma: 7.2, body: 2.8,
+      fam: ['花香', '葡萄'], tags: { 花香: 4.0, 葡萄: 3.0 },
+      note: '麝香葡萄的花香，未陈年、轻盈'
+    },
+
+    /* ---------- 酸 ---------- */
+    lime: {
+      name: '青柠汁', en: 'Lime Juice', cat: 'acid', abv: 0,
+      sweet: 0.5, acid: 9.5, bitter: 0, aroma: 4.4, body: 0.8,
+      fam: ['柑橘'], tags: { 青柠: 5.0, 柑橘: 3.0 }, fresh: true,
+      note: '酸度最尖锐，皮油香气清亮'
+    },
+    lemon: {
+      name: '柠檬汁', en: 'Lemon Juice', cat: 'acid', abv: 0,
+      sweet: 0.8, acid: 8.6, bitter: 0, aroma: 4.2, body: 0.8,
+      fam: ['柑橘'], tags: { 柠檬: 5.0, 柑橘: 2.8 }, fresh: true,
+      note: '比青柠柔和一点，酸感更圆'
+    },
+    grapefruit: {
+      name: '西柚汁', en: 'Grapefruit Juice', cat: 'acid', abv: 0,
+      sweet: 2.8, acid: 3.4, bitter: 1.6, aroma: 4.0, body: 1.4,
+      fam: ['柑橘', '苦'], tags: { 西柚: 5.0, 苦: 1.8 }, fresh: true,
+      note: '酸里带一点柚皮的苦，适合配龙舌兰'
+    },
+    cranberry: {
+      name: '蔓越莓汁', en: 'Cranberry Juice', cat: 'acid', abv: 0,
+      sweet: 4.0, acid: 5.0, bitter: 0.4, aroma: 3.0, body: 1.6,
+      fam: ['莓果'], tags: { 莓果: 5.0 },
+      note: '红色果香，酸中带涩，用量大了会发干'
+    },
+    tomato: {
+      name: '番茄汁', en: 'Tomato Juice', cat: 'acid', abv: 0,
+      sweet: 2.6, acid: 3.0, bitter: 0, aroma: 4.4, body: 2.8,
+      fam: ['鲜味'], tags: { 番茄: 5.0, 鲜味: 4.0 },
+      note: '谷氨酸带来的鲜味，是咸鲜型鸡尾酒的基底'
+    },
+    pineapple: {
+      name: '菠萝汁', en: 'Pineapple Juice', cat: 'acid', abv: 0,
+      sweet: 5.0, acid: 4.0, bitter: 0, aroma: 4.2, body: 1.8,
+      fam: ['热带'], tags: { 热带: 5.0, 菠萝: 4.0 },
+      note: '甜酸都强，泡沫多，热带风格的骨架'
+    },
+
+    /* ---------- 甜 ---------- */
+    syrup: {
+      name: '糖浆 1:1', en: 'Simple Syrup', cat: 'sweet', abv: 0,
+      sweet: 9.0, acid: 0, bitter: 0, aroma: 0.5, body: 3.0,
+      fam: ['甜'], tags: { 甜: 3.0 },
+      note: '最中性的甜，只做平衡、不加风味'
+    },
+    honey_ginger: {
+      name: '蜂蜜姜糖浆', en: 'Honey-Ginger', cat: 'sweet', abv: 0,
+      sweet: 8.8, acid: 0, bitter: 0, aroma: 3.8, body: 3.0,
+      fam: ['蜂蜜', '姜'], tags: { 蜂蜜: 4.0, 姜: 3.0, 辛辣: 1.4 },
+      note: '蜂蜜的厚度加上鲜姜的辣，适合深色烈酒'
+    },
+    orgeat: {
+      name: '杏仁糖浆', en: 'Orgeat', cat: 'sweet', abv: 0,
+      sweet: 8.8, acid: 0, bitter: 0, aroma: 5.0, body: 3.2,
+      fam: ['坚果'], tags: { 坚果: 5.0, 杏仁: 4.0 },
+      note: '苯甲醛的杏仁香，热带风格的标志之一'
+    },
+    raspberry: {
+      name: '覆盆子糖浆', en: 'Raspberry Syrup', cat: 'sweet', abv: 0,
+      sweet: 8.4, acid: 0.8, bitter: 0, aroma: 4.0, body: 2.6,
+      fam: ['莓果'], tags: { 莓果: 4.4 },
+      note: '果香浓、甜度高，容易盖住酒体'
+    },
+    coconut_cream: {
+      name: '椰浆', en: 'Coconut Cream', cat: 'sweet', abv: 0,
+      sweet: 7.0, acid: 0, bitter: 0, aroma: 5.2, body: 7.0,
+      fam: ['椰奶'], tags: { 椰: 5.0, 奶香: 3.6 }, creamy: true,
+      note: '甜、厚、奶香重，遇强酸容易结絮'
+    },
+    cream: {
+      name: '淡奶油', en: 'Cream', cat: 'sweet', abv: 0,
+      sweet: 3.0, acid: 0, bitter: 0, aroma: 2.0, body: 8.2,
+      fam: ['奶香'], tags: { 奶香: 5.0 }, creamy: true,
+      note: '只提供质地和奶香，几乎不甜'
+    },
+    espresso: {
+      name: '浓缩咖啡', en: 'Espresso', cat: 'sweet', abv: 0,
+      sweet: 0.6, acid: 2.6, bitter: 6.2, aroma: 9.2, body: 2.8,
+      fam: ['咖啡'], tags: { 咖啡: 6.0, 烘焙: 3.4 },
+      note: '烘焙苦与酸同时存在，能撑起整杯的香气'
+    },
+
+    /* ---------- 加香酒 / 利口酒 ---------- */
+    cointreau: {
+      name: '君度橙酒', en: 'Cointreau', cat: 'modifier', abv: 40,
+      sweet: 6.4, acid: 0, bitter: 0.3, aroma: 6.2, body: 2.8,
+      fam: ['柑橘'], tags: { 橙皮: 5.0, 柑橘: 3.0 },
+      note: '橙皮精油香，甜度高，常做「桥」连接基酒与酸'
+    },
+    vermouth_sweet: {
+      name: '甜味美思', en: 'Sweet Vermouth', cat: 'modifier', abv: 16,
+      sweet: 6.0, acid: 0.4, bitter: 3.0, aroma: 6.8, body: 2.8,
+      fam: ['草本', '甜'], tags: { 草本: 4.0, 焦糖: 2.0, 苦艾: 1.8 },
+      note: '草本加焦糖，甜中带苦，是搅拌型酒的黏合剂'
+    },
+    vermouth_dry: {
+      name: '干味美思', en: 'Dry Vermouth', cat: 'modifier', abv: 15,
+      sweet: 1.6, acid: 0.6, bitter: 3.2, aroma: 7.0, body: 1.8,
+      fam: ['草本'], tags: { 草本: 4.2, 苦艾: 3.0, 矿物: 1.8 },
+      note: '几乎不甜，苦艾与矿物感，给马天尼加层次'
+    },
+    campari: {
+      name: '金巴利', en: 'Campari', cat: 'modifier', abv: 20.5,
+      sweet: 6.2, acid: 0.4, bitter: 8.0, aroma: 7.0, body: 2.8,
+      fam: ['苦'], tags: { 苦橙: 4.0, 大黄: 3.0, 龙胆: 4.0 },
+      note: '苦橙、大黄与龙胆，苦得很直接，甜度也不低'
+    },
+    aperol: {
+      name: '阿佩罗', en: 'Aperol', cat: 'modifier', abv: 11,
+      sweet: 7.2, acid: 0.6, bitter: 5.4, aroma: 6.0, body: 1.8,
+      fam: ['苦', '柑橘'], tags: { 苦橙: 4.2, 大黄: 3.0 },
+      note: '比金巴利轻、甜，微苦带橙香'
+    },
+    amaro: {
+      name: '阿玛罗', en: 'Amaro', cat: 'modifier', abv: 29,
+      sweet: 5.0, acid: 0.2, bitter: 8.0, aroma: 7.2, body: 3.4,
+      fam: ['苦', '草本'], tags: { 草本: 4.2, 苦: 4.0, 焦糖: 1.8 },
+      note: '草本苦味复杂，用量一大就压住其他所有味道'
+    },
+    coffee_liqueur: {
+      name: '咖啡利口酒', en: 'Coffee Liqueur', cat: 'modifier', abv: 20,
+      sweet: 8.0, acid: 0, bitter: 4.0, aroma: 8.0, body: 3.0,
+      fam: ['咖啡'], tags: { 咖啡: 6.0, 焦糖: 2.2 },
+      note: '甜咖啡香，是浓缩咖啡马天尼的甜味来源'
+    },
+    cocoa: {
+      name: '可可利口酒', en: 'Crème de Cacao', cat: 'modifier', abv: 24,
+      sweet: 8.0, acid: 0, bitter: 3.0, aroma: 6.0, body: 3.0,
+      fam: ['可可'], tags: { 可可: 5.0, 奶香: 1.2 },
+      note: '可可香与甜，适合做甜点型鸡尾酒'
+    },
+    absinthe: {
+      name: '苦艾酒', en: 'Absinthe', cat: 'modifier', abv: 68,
+      sweet: 0.6, acid: 0, bitter: 2.0, aroma: 10, body: 2.0,
+      fam: ['茴香'], tags: { 茴香: 6.0, 甘草: 3.0 },
+      note: '茴香脑极强，通常只用来洗杯或滴几滴'
+    },
+    cherry: {
+      name: '樱桃利口酒', en: 'Cherry Liqueur', cat: 'modifier', abv: 24,
+      sweet: 8.2, acid: 0, bitter: 0.6, aroma: 5.0, body: 2.6,
+      fam: ['樱桃'], tags: { 樱桃: 5.0, 杏仁: 1.8 },
+      note: '甜樱桃与一点杏仁，适合做甜香收尾'
+    },
+
+    /* ---------- 苦精 ---------- */
+    angostura: {
+      name: '安高天娜苦精', en: 'Angostura Bitters', cat: 'bitter', abv: 44.7,
+      sweet: 0.5, acid: 0, bitter: 9.0, aroma: 9.0, body: 0.6,
+      unit: 'dash', mlPerUnit: 0.5, max: 8,
+      fam: ['香料'], tags: { 丁香: 4.2, 肉桂: 3.0, 苦: 3.0 },
+      note: '丁香与肉桂，两三滴就能把整杯酒的香气「提起来」'
+    },
+    peychaud: {
+      name: '佩肖苦精', en: "Peychaud's Bitters", cat: 'bitter', abv: 35,
+      sweet: 2.0, acid: 0.4, bitter: 7.0, aroma: 8.2, body: 0.6,
+      unit: 'dash', mlPerUnit: 0.5, max: 8,
+      fam: ['香料'], tags: { 樱桃: 3.0, 甘草: 3.0, 茴香: 2.0 },
+      note: '樱桃与甘草，萨泽拉克的灵魂'
+    },
+    orange_bitters: {
+      name: '橙味苦精', en: 'Orange Bitters', cat: 'bitter', abv: 40,
+      sweet: 1.5, acid: 0, bitter: 7.0, aroma: 8.4, body: 0.6,
+      unit: 'dash', mlPerUnit: 0.5, max: 8,
+      fam: ['柑橘'], tags: { 橙皮: 5.0, 苦: 2.0 },
+      note: '橙皮香为主的苦精，比安高天娜更轻快'
+    },
+
+    /* ---------- 气泡 / 稀释 ---------- */
+    soda: {
+      name: '苏打水', en: 'Soda Water', cat: 'mixer', abv: 0,
+      sweet: 0, acid: 0, bitter: 0, aroma: 0, body: 0,
+      fam: ['气泡'], tags: { 气泡: 3.0 }, carbonated: true,
+      note: '只提供气泡和稀释，让酒变轻'
+    },
+    tonic: {
+      name: '汤力水', en: 'Tonic Water', cat: 'mixer', abv: 0,
+      sweet: 2.4, acid: 1.0, bitter: 3.4, aroma: 3.0, body: 0.4,
+      fam: ['苦', '气泡'], tags: { 奎宁: 4.0, 气泡: 3.0 }, carbonated: true,
+      note: '奎宁的苦是主角，自带甜味'
+    },
+    ginger_beer: {
+      name: '姜汁啤酒', en: 'Ginger Beer', cat: 'mixer', abv: 0,
+      sweet: 3.6, acid: 1.0, bitter: 1.4, aroma: 5.0, body: 0.6,
+      fam: ['姜', '气泡'], tags: { 姜: 5.0, 辛辣: 2.0, 气泡: 2.0 }, carbonated: true,
+      note: '姜的辛辣加上气泡，配伏特加和青柠'
+    },
+    prosecco: {
+      name: '普罗塞克', en: 'Prosecco', cat: 'mixer', abv: 11,
+      sweet: 2.4, acid: 2.6, bitter: 0.4, aroma: 5.0, body: 1.2,
+      fam: ['葡萄', '气泡'], tags: { 葡萄: 3.0, 气泡: 3.0, 花香: 1.8 }, carbonated: true,
+      note: '气泡酒的酸度能切开甜味，酒精度低'
+    },
+    worcestershire: {
+      name: '伍斯特酱', en: 'Worcestershire', cat: 'mixer', abv: 0,
+      sweet: 1.0, acid: 1.8, bitter: 2.0, aroma: 7.0, body: 0.6,
+      unit: 'dash', mlPerUnit: 0.5, max: 8,
+      fam: ['鲜味'], tags: { 鲜味: 4.0, 香料: 2.0 },
+      note: '凤尾鱼与罗望子，咸鲜味的来源'
+    },
+    hot_sauce: {
+      name: '辣椒酱', en: 'Hot Sauce', cat: 'mixer', abv: 0,
+      sweet: 0.6, acid: 2.0, bitter: 1.0, aroma: 7.0, body: 0.4,
+      unit: 'dash', mlPerUnit: 0.5, max: 8,
+      fam: ['辛辣'], tags: { 辛辣: 5.0 },
+      note: '辣味刺激三叉神经，让咸鲜型酒更立体'
+    },
+    salt: {
+      name: '盐', en: 'Salt', cat: 'mixer', abv: 0,
+      sweet: 0, acid: 0, bitter: 0, aroma: 0, body: 0,
+      unit: 'pinch', mlPerUnit: 0.3, max: 4,
+      fam: ['咸'], tags: { 咸: 4.0 },
+      note: '一小撮盐能压苦、提果香'
+    },
+    mint: {
+      name: '薄荷叶', en: 'Mint', cat: 'mixer', abv: 0,
+      sweet: 0, acid: 0, bitter: 0.6, aroma: 6.5, body: 0.2,
+      unit: 'leaf', mlPerUnit: 0.25, max: 16,
+      fam: ['薄荷'], tags: { 薄荷: 5.0, 清凉: 3.0 },
+      note: '拍打能释放香气，捣碎则会带出叶苦'
+    },
+
+    /* ---------- 质地 ---------- */
+    egg_white: {
+      name: '蛋清', en: 'Egg White', cat: 'texture', abv: 0,
+      sweet: 0, acid: 0, bitter: 0, aroma: 0.2, body: 6.0,
+      fam: ['质地'], tags: { 质地: 5.0 },
+      note: '摇出细密泡沫，让酸型酒变得绵密、圆润'
+    }
+  };
+
+  /* ============================= 手法 ============================= */
+
+  const TECHS = {
+    shake: {
+      label: '摇匀', en: 'Shake', icon: '🍸', unit: '秒', min: 6, max: 20, def: 12,
+      base: 0.13, rate: 0.006, temp: 2, aeration: 1,
+      desc: '加冰猛摇，快速降温并打入空气'
+    },
+    stir: {
+      label: '搅拌', en: 'Stir', icon: '🥄', unit: '秒', min: 15, max: 45, def: 30,
+      base: 0.09, rate: 0.004, temp: 3, aeration: 0,
+      desc: '加冰慢搅，只降温和稀释，不进气'
+    },
+    build: {
+      label: '直调', en: 'Build', icon: '🧊', unit: '分钟', min: 1, max: 8, def: 3,
+      base: 0.06, rate: 0.035, temp: 6, aeration: 0,
+      desc: '杯中加冰直接兑，保住气泡'
+    },
+    muddle: {
+      label: '捣压', en: 'Muddle', icon: '🌿', unit: '秒', min: 5, max: 20, def: 10,
+      base: 0.12, rate: 0.006, temp: 2.5, aeration: 0.8,
+      desc: '先轻压香草或水果，再摇或兑'
+    },
+    blend: {
+      label: '搅打', en: 'Blend', icon: '🌪️', unit: '秒', min: 8, max: 25, def: 12,
+      base: 0.26, rate: 0.004, temp: -1, aeration: 0.6,
+      desc: '与碎冰一起打成冰沙，稀释最多'
+    },
+    layer: {
+      label: '分层', en: 'Layer', icon: '🥂', unit: '秒', min: 0, max: 10, def: 3,
+      base: 0.02, rate: 0.002, temp: 8, aeration: 0,
+      desc: '靠密度差叠出层次，几乎不稀释'
+    }
+  };
+
+  const ICE = {
+    big: { label: '大块硬冰', factor: 0.78, tempAdj: 0.5, desc: '融化慢，稀释少' },
+    cube: { label: '标准方冰', factor: 1.0, tempAdj: 0, desc: '最常用' },
+    crushed: { label: '碎冰', factor: 1.18, tempAdj: -1.5, desc: '降温快，稀释多' }
+  };
+
+  const GLASSES = {
+    coupe: { label: '碟形杯', cap: 150, short: 'coupe' },
+    martini: { label: '马天尼杯', cap: 160, short: 'martini' },
+    rocks: { label: '古典杯', cap: 300, short: 'rocks' },
+    highball: { label: '高球杯', cap: 340, short: 'highball' },
+    copper: { label: '铜杯', cap: 380, short: 'copper' },
+    tiki: { label: '提基杯', cap: 400, short: 'tiki' },
+    wine: { label: '葡萄酒杯', cap: 300, short: 'wine' }
+  };
+
+  const GARNISHES = {
+    none: { label: '不加装饰', aroma: 0, note: '' },
+    peel: { label: '柑橘皮油', aroma: 1.6, note: '挤皮油，香气在杯口' },
+    herb: { label: '香草（薄荷）', aroma: 2.2, note: '拍打后插杯，闻香更凉' },
+    olive: { label: '橄榄', aroma: 0.6, note: '咸鲜，压住酒的锐角' },
+    cherry: { label: '酒渍樱桃', aroma: 0.5, note: '甜香点缀' },
+    salt: { label: '盐边', aroma: 0.3, note: '咸味提果香、压苦' }
+  };
+
+  /* ============================= 经典配方 ============================= */
+
+  const P = (id, name, en, family, items, extra) => Object.assign({
+    id, name, en, family, items, tech: 'shake', time: 12, ice: 'cube',
+    glass: 'coupe', garnish: 'none', dry: false, onIce: false
+  }, extra || {});
+
+  const PRESETS = [
+    /* 酸型 */
+    P('daiquiri', '得其利', 'Daiquiri', '酸型', [['rum_white', 60], ['lime', 25], ['syrup', 15]],
+      { tech: 'shake', time: 12, glass: 'coupe', note: '朗姆 + 青柠 + 糖，酸型鸡尾酒的原型' }),
+    P('whiskey_sour', '威士忌酸', 'Whiskey Sour', '酸型',
+      [['bourbon', 60], ['lemon', 25], ['syrup', 15], ['egg_white', 15], ['angostura', 2]],
+      { tech: 'shake', time: 14, glass: 'rocks', garnish: 'peel', dry: true, note: '蛋清让酸变得绵密' }),
+    P('margarita', '玛格丽特', 'Margarita', '酸型', [['tequila', 50], ['cointreau', 20], ['lime', 20]],
+      { tech: 'shake', time: 12, glass: 'coupe', garnish: 'salt', note: '盐边是配方的一部分，不只是装饰' }),
+    P('sidecar', '边车', 'Sidecar', '酸型', [['cognac', 50], ['cointreau', 20], ['lemon', 20]],
+      { tech: 'shake', time: 12, glass: 'coupe', note: '干邑的优雅遇上橙香' }),
+    P('gimlet', '吉姆雷特', 'Gimlet', '酸型', [['gin', 60], ['lime', 20], ['syrup', 15]],
+      { tech: 'shake', time: 12, glass: 'coupe', note: '杜松子与青柠，干净利落' }),
+    P('pisco_sour', '皮斯科酸', 'Pisco Sour', '酸型',
+      [['pisco', 60], ['lime', 25], ['syrup', 20], ['egg_white', 15], ['angostura', 3]],
+      { tech: 'shake', time: 14, glass: 'coupe', dry: true, note: '花香 + 泡沫 + 苦精三点' }),
+    P('cosmopolitan', '大都会', 'Cosmopolitan', '酸型',
+      [['vodka', 40], ['cointreau', 15], ['cranberry', 30], ['lime', 15]],
+      { tech: 'shake', time: 12, glass: 'coupe', garnish: 'peel', note: '伏特加只提供力度，风味来自蔓越莓和橙' }),
+    P('penicillin', '盘尼西林', 'Penicillin', '酸型',
+      [['scotch', 60], ['honey_ginger', 20], ['lemon', 20], ['scotch_peat', 7.5]],
+      { tech: 'shake', time: 12, glass: 'rocks', garnish: 'peel', note: '泥煤浮层是这杯酒的签名' }),
+
+    /* 烈酒型 */
+    P('martini', '干马天尼', 'Dry Martini', '烈酒型', [['gin', 60], ['vermouth_dry', 10]],
+      { tech: 'stir', time: 30, glass: 'martini', garnish: 'olive', note: '温度与稀释比配方更影响体验' }),
+    P('manhattan', '曼哈顿', 'Manhattan', '烈酒型',
+      [['rye', 60], ['vermouth_sweet', 20], ['angostura', 2]],
+      { tech: 'stir', time: 30, glass: 'coupe', garnish: 'cherry', note: '黑麦的辛香 + 味美思的草本' }),
+    P('negroni', '内格罗尼', 'Negroni', '烈酒型',
+      [['gin', 30], ['campari', 30], ['vermouth_sweet', 30]],
+      { tech: 'stir', time: 30, glass: 'rocks', garnish: 'peel', note: '1:1:1，苦甜平衡的教科书' }),
+    P('old_fashioned', '古典', 'Old Fashioned', '烈酒型',
+      [['bourbon', 60], ['syrup', 7.5], ['angostura', 3]],
+      { tech: 'stir', time: 25, glass: 'rocks', garnish: 'peel', note: '糖只用来磨圆，不该喝出甜' }),
+    P('boulevardier', '花花公子', 'Boulevardier', '烈酒型',
+      [['bourbon', 45], ['campari', 30], ['vermouth_sweet', 30]],
+      { tech: 'stir', time: 30, glass: 'rocks', garnish: 'peel', note: '内格罗尼的波本版本，更圆更甜' }),
+    P('sazerac', '萨泽拉克', 'Sazerac', '烈酒型',
+      [['rye', 60], ['absinthe', 5], ['syrup', 5], ['peychaud', 3]],
+      { tech: 'stir', time: 25, glass: 'rocks', garnish: 'peel', note: '苦艾洗杯，茴香只在杯口' }),
+    P('mint_julep', '薄荷朱丽普', 'Mint Julep', '烈酒型',
+      [['bourbon', 60], ['syrup', 15], ['mint', 8]],
+      { tech: 'muddle', time: 10, ice: 'crushed', glass: 'rocks', garnish: 'herb', note: '碎冰与薄荷，喝的是凉' }),
+
+    /* 长饮 */
+    P('gin_tonic', '金汤力', 'Gin & Tonic', '长饮',
+      [['gin', 45], ['tonic', 120], ['lime', 10]],
+      { tech: 'build', time: 3, glass: 'highball', garnish: 'peel', note: '奎宁的苦 + 气泡 + 杜松' }),
+    P('mojito', '莫吉托', 'Mojito', '长饮',
+      [['rum_white', 45], ['lime', 20], ['syrup', 15], ['mint', 8], ['soda', 60]],
+      { tech: 'build', time: 3, glass: 'highball', garnish: 'herb', note: '薄荷要拍不要捣' }),
+    P('moscow_mule', '莫斯科骡子', 'Moscow Mule', '长饮',
+      [['vodka', 45], ['ginger_beer', 120], ['lime', 15]],
+      { tech: 'build', time: 3, glass: 'copper', garnish: 'none', note: '姜汁啤酒是主角，伏特加只是载体' }),
+    P('bloody_mary', '血腥玛丽', 'Bloody Mary', '长饮',
+      [['vodka', 45], ['tomato', 90], ['lemon', 15], ['worcestershire', 3], ['hot_sauce', 2], ['salt', 1]],
+      { tech: 'build', time: 3, glass: 'highball', garnish: 'none', note: '咸鲜型，鲜味来自番茄和伍斯特酱' }),
+    P('aperol_spritz', '阿佩罗气泡', 'Aperol Spritz', '长饮',
+      [['aperol', 60], ['prosecco', 90], ['soda', 30]],
+      { tech: 'build', time: 2, glass: 'wine', garnish: 'peel', note: '3-2-1，微苦开胃' }),
+    P('paloma', '帕洛玛', 'Paloma', '长饮',
+      [['tequila', 45], ['grapefruit', 60], ['soda', 60], ['lime', 5]],
+      { tech: 'build', time: 3, glass: 'highball', garnish: 'salt', note: '西柚的苦配龙舌兰' }),
+
+    /* 甜香 */
+    P('mai_tai', '迈泰', 'Mai Tai', '甜香',
+      [['rum_aged', 60], ['cointreau', 15], ['orgeat', 15], ['lime', 25]],
+      { tech: 'shake', time: 12, ice: 'crushed', glass: 'rocks', garnish: 'herb', note: '杏仁 + 陈年朗姆 + 青柠' }),
+    P('espresso_martini', '浓缩咖啡马天尼', 'Espresso Martini', '甜香',
+      [['vodka', 40], ['coffee_liqueur', 20], ['espresso', 30], ['syrup', 7.5]],
+      { tech: 'shake', time: 16, glass: 'coupe', note: '摇出的泡沫是香气的载体' })
+  ];
+
+  /* 出杯后杯里是否留冰：留冰的酒会继续化水，需要单独算饮用窗口 */
+  const ON_ICE = [
+    'whiskey_sour', 'penicillin', 'negroni', 'old_fashioned', 'boulevardier',
+    'mint_julep', 'gin_tonic', 'mojito', 'moscow_mule', 'bloody_mary',
+    'aperol_spritz', 'paloma', 'mai_tai'
+  ];
+  PRESETS.forEach((p) => { p.onIce = ON_ICE.indexOf(p.id) >= 0; });
+
+  /* ============================= 经典配方简介 ============================= */
+
+  const INTROS = {
+    daiquiri: "19 世纪末，美国工程师 Jennings Cox 在古巴圣地亚哥附近的 Daiquiri 铁矿工作，用当地朗姆兑青柠和糖招待客人，这杯酒后来就以矿区命名。它只有三样材料：白朗姆、青柠汁、糖浆，比例大约 6:2.5:1.5。做法是加冰猛摇十几秒，滤进预冷的碟形杯，不加装饰也成立。入口先是青柠的酸亮，中段是甘蔗的甜，收尾干净、带一点朗姆的酯香。正因为没有别的味道遮掩，基酒品质和酸甜平衡会立刻暴露，所以它被当作检验调酒师的第一道题。",
+    whiskey_sour: "威士忌酸最早见于 19 世纪中期的美国酒吧，1862 年 Jerry Thomas 的《调酒师指南》里已经收录。基础是威士忌、柠檬汁和糖浆，20 世纪又加入蛋清，让口感从锋利变得绵密。做法是先把材料干摇出泡沫，再加冰摇到冰凉，最后滤入古典杯。喝起来是圆润的酸甜，中段有桶陈的香草和焦糖，泡沫把酸度包住，收尾带一点苦精的香料。它几乎不挑威士忌：波本更甜、黑麦更干，换基酒就是换一种性格。",
+    margarita: "玛格丽特的起源有七八种说法，最流行的一版是 1938 年墨西哥蒂华纳的调酒师 Carlos Herrera 为一位叫 Margarita 的客人所调。配方是龙舌兰、橙皮利口酒和青柠汁，比例接近 2:1:1，杯口抹一圈盐。做法是摇匀后滤入碟形杯，盐边只做半圈，喝的时候可以选择带盐或不带盐。风味上咸味先压住苦，再托出龙舌兰的植物感和青柠的酸，橙皮利口酒把两者黏在一起。它和得其利同属酸型，但盐边让整杯酒多了一个维度，也是它比一般酸酒更耐喝的原因。",
+    sidecar: "边车诞生于一战前后的巴黎和伦敦，名字据说来自一位常坐边三轮摩托来喝酒的军官。配方是干邑、君度橙酒和柠檬汁，经典比例有 2:1:1 和 3:2:1 两派，前者更酸、后者更甜。做法是加冰摇匀，滤入碟形杯，杯口可以做糖边也可以不做。干邑的葡萄与橡木打底，君度提供橙皮香，柠檬负责收住甜度，整体比威士忌酸更轻盈优雅。它是以白兰地为基酒的酸酒范本，也常被用来检验橙皮利口酒的品质。",
+    gimlet: "吉姆雷特的名字来自英国皇家海军医务官 Gimlette 爵士，19 世纪末他把青柠汁和糖浆兑进金酒，让水手在海上也能喝到防坏血病的饮料。传统做法用的是一种叫 Rose's 的青柠糖浆，现在多用鲜榨青柠加糖浆。摇匀后滤入碟形杯，通常不加装饰，最多挤一点青柠皮油。风味非常直接：杜松子的松针气、青柠的酸、一点糖把边缘磨圆，酒体干净得像一把刀。它没有多余的层次，好坏全在金酒和酸甜比例上，是极简主义的代表。",
+    pisco_sour: "皮斯科酸诞生于 1920 年代的利马，美国人 Victor Morris 在他的酒吧 Morris' Bar 里，把秘鲁的皮斯科白兰地做成了酸酒。配方是皮斯科、青柠汁、糖浆、蛋清，最后在泡沫上滴几滴安高天娜苦精。做法是干摇出泡沫再加冰摇，滤入碟形杯，苦精既是装饰也是香气。皮斯科用麝香葡萄酿造，带来明显的花香和葡萄甜，蛋清让口感变得绵密，酸度被泡沫托住。它现在是秘鲁的国饮，每年二月还有专门的皮斯科酸节。",
+    cosmopolitan: "大都会在 1970 年代的美国已经出现，但真正定型是 1989 年纽约 Odeon 酒吧的 Toby Cecchini，他改用鲜榨青柠和君度，让这杯酒从甜腻的粉色饮料变成了干净的酸酒。配方是伏特加、君度、蔓越莓汁和青柠汁，比例大约 4:1.5:3:1.5。摇匀后滤入碟形杯，用橙皮或青柠皮做装饰。蔓越莓提供颜色、酸度和一点涩感，君度给橙香，伏特加只负责酒精度。90 年代《欲望都市》让它彻底出圈，也让它一度被误解成甜妹酒，其实做得好时相当利落。",
+    penicillin: "盘尼西林是 2005 年纽约 Milk & Honey 的 Sam Ross 创作的，名字来自当时他听到的一首摇滚乐，也暗合药的意思。配方是苏格兰威士忌、蜂蜜姜糖浆、柠檬汁，最后在表面浮一层泥煤威士忌。做法是先把前三种加冰摇匀，滤入装有大冰块的古典杯，再用吧勺把泥煤威士忌缓缓铺在顶层。喝的时候第一口是烟熏，第二口才是姜的辛辣和蜂蜜的甜，柠檬把两者收在一起。它是 2000 年后少数被公认的现代经典，也带火了浮层这种处理方式。",
+    martini: "干马天尼从 19 世纪的 Martinez 演变而来，最初金酒和味美思的比例是 1:1，两次世界大战之间越变越干，如今 6:1 甚至只洗杯都不稀奇。标准配方是金酒和干味美思，加冰搅拌 25 到 30 秒，滤入预冷的马天尼杯，用橄榄或柠檬皮装饰。它几乎不靠辅料，成败全在温度和稀释：够冷，香气才收得住；水加得刚好，酒体才不会咬人。风味是极干、锐利、带杜松子和草本的回味，橄榄提供咸鲜，柠檬皮提供柑橘香。关于它有无数的轶事——邱吉尔说倒味美思时看一眼瓶子就够了，海明威则要一杯 15:1 的版本。",
+    manhattan: "曼哈顿诞生于 1870 年代的纽约，最流行的说法是给 Jennie Jerome（丘吉尔的母亲）的一场宴会所调，地点就在曼哈顿俱乐部。配方是黑麦威士忌、甜味美思和安高天娜苦精，比例常见 2:1，也有人做到 3:1。做法是加冰搅拌，滤入碟形杯，用酒渍樱桃装饰。黑麦的辛香和味美思的草本、焦糖叠在一起，甜而不腻，苦精把尾段收紧。它是最早一批只用烈酒和加香酒的鸡尾酒，也常被视作曼哈顿这座城市性格的液体版本：直接、体面、带一点锋利。",
+    negroni: "1919 年的佛罗伦萨，Negroni 伯爵嫌美式鸡尾酒（金巴利、甜味美思、苏打）不够劲，让 Caffè Casoni 的调酒师把苏打换成金酒，于是有了这杯 1:1:1。配方是金酒、金巴利、甜味美思，加冰搅拌约 30 秒，滤入放了大冰块的古典杯，用橙皮做装饰。金巴利的苦橙和龙胆带来直接的苦，味美思的甜把它接住，金酒提供骨架和植物香。它苦得毫不掩饰，却因为甜与酒体的支撑而不干，是苦甜型最经典的样本。喜欢的人会说它像一面镜子：你放多少金酒，它就还你多少性格。",
+    old_fashioned: "古典的做法比名字老得多——19 世纪初鸡尾酒的定义就是烈酒、糖、水、苦精四样，后来新派调酒流行，老派客人点单时会说给我一杯老式做法，这个名字才固定下来。配方是波本或黑麦、方糖（或糖浆）、安高天娜苦精，加冰搅拌，用橙皮装饰。关键在糖的用量：只用来磨圆烈酒的棱角，不该喝出明显的甜。风味是香草、焦糖、橡木和一点苦精的丁香，酒体厚实，越化越开。它是少即是多的代表，也是最考验基酒品质的一杯：酒不好，什么都藏不住。",
+    boulevardier: "花花公子 1927 年出现在巴黎的 Harry's New York Bar，创作者 Erskine Gwynne 是当时一本叫《Boulevardier》的杂志创办人，酒因此得名。它的结构就是内格罗尼，只是把金酒换成波本，比例常见 1.5:1:1。做法是加冰搅拌，滤入古典杯，用橙皮装饰。波本的香草和甜桶味把金巴利的苦包住，苦甜之间多了一层焦糖，整体比原版更圆、更容易入口。它常被推荐给觉得内格罗尼太苦的人，也是理解基酒决定性格的最好例子：同样的苦味骨架，换一种酒就换一种气质。",
+    sazerac: "萨泽拉克来自 1850 年代的新奥尔良，最初用干邑，后来因为根瘤蚜病和禁酒令改用了黑麦，是美国最早的本土鸡尾酒之一。做法很有仪式感：先用苦艾洗杯，把多余的倒掉，再用方糖、Peychaud's 苦精和黑麦搅拌，滤入杯中，挤柠檬皮油。杯里不加冰，所以它温度靠预冷、稀释靠搅拌，喝起来浓烈而干净。风味是茴香、甘草、樱桃和黑麦的辛香，苦艾只在杯口留一层香气。它被认为是把香气当材料的早期范例，也是新奥尔良酒文化的名片。",
+    mint_julep: "薄荷朱丽普是美国南方的老配方，18 世纪末就在弗吉尼亚的种植园里出现，后来成了肯塔基德比马赛的官方饮品。配方是波本、糖、薄荷叶和碎冰，传统用银杯或锡杯装。做法是先把薄荷和糖轻轻压出香气，加波本和碎冰，反复搅拌到杯壁结霜，再补一束薄荷。喝的是凉：碎冰快速降温并稀释，薄荷的清凉压住酒精的冲，甜味让波本变得柔和。它看起来简单，其实很考验冰和手法——冰不够碎、杯不够冷，整杯就会散掉。",
+    gin_tonic: "金汤力是 19 世纪英属印度的产物，驻扎的军人为了抗疟要喝奎宁水，太苦就兑进金酒、加糖和青柠，慢慢变成了日常饮品。配方是金酒、汤力水和青柠，比例从 1:2 到 1:4 都有，看想要的强度。做法是杯中加满冰，先倒金酒，再沿吧勺注入汤力水，最后挤青柠。奎宁的苦是骨架，碳酸把香气顶上来，金酒的杜松和青柠负责清爽。它的门槛很低，但做得好不好差别很大：冰不够、汤力水没气，整杯就会变得平淡发苦。",
+    mojito: "莫吉托的前身是 16 世纪古巴的 El Draque——朗姆、青柠、糖和薄荷，据说和弗朗西斯·德雷克有关。现代版本是白朗姆、青柠汁、糖浆、薄荷和苏打水，做法是先把薄荷和糖轻压，加朗姆和青柠，再补碎冰和苏打。海明威在哈瓦那的 La Bodeguita del Medio 留下一句我的莫吉托在 Bodeguita，让它成了游客必点。风味是薄荷的清凉、青柠的酸、甘蔗的甜和气泡的刺激，夏天喝非常解渴。它的关键是薄荷只拍不捣——捣碎会带出叶苦，整杯就毁了。",
+    moscow_mule: "莫斯科骡子是 1941 年洛杉矶的营销产物：伏特加商人 John Martin 和姜汁啤酒商 Jack Morgan 联手，把伏特加、姜啤和青柠凑成一杯，铜杯是它的标志。配方是伏特加、姜汁啤酒和青柠汁，做法是杯中加冰，依次倒入，最后挤青柠。姜汁啤酒的辛辣和碳酸是主角，伏特加只负责酒精和一点干净的底子。铜杯不只是好看——导热快，杯壁很快就凉，手握着也有分量。它简单、直接、不需要技巧，却因为姜和青柠的组合而格外解腻。",
+    bloody_mary: "血腥玛丽的原型出现在 1920 年代的巴黎 Harry's Bar，当时叫桶装血，后来 Fernand Petiot 在纽约 St. Regis 把它改成伏特加加番茄汁和香料，才有了现在的样子。配方是伏特加、番茄汁、柠檬汁、伍斯特酱、辣酱、盐和胡椒，最后放一根芹菜。做法是杯中加冰直接兑，或者用两个杯子来回滚动混合，避免摇出泡沫。番茄提供鲜味和酒体，伍斯特酱带来凤尾鱼和罗望子的咸鲜，辣酱和芹菜负责辛辣与清香。它是少数咸鲜型鸡尾酒，也是公认的解酒饮料，配早午餐最合适。",
+    aperol_spritz: "阿佩罗气泡是威尼斯 spritz 传统的现代版本：当地人把白葡萄酒兑苏打水，后来阿佩罗公司推广了 3:2:1 的配方。三份阿佩罗、两份普罗塞克、一份苏打水，杯中加满冰，最后放一片橙子。阿佩罗的苦橙和大黄带来微苦和橙香，普罗塞克提供酸度和气泡，苏打把它稀释到可以大口喝。酒精度只有 8% 左右，是典型的餐前酒，配橄榄、坚果和小食都合适。它的颜色是明亮的橙红，在露台上看一眼就觉得是夏天。",
+    paloma: "帕洛玛是墨西哥最日常的龙舌兰喝法，1950 年代已经出现，但一直活在国际视野之外。配方是龙舌兰、西柚汁（或西柚汽水）、青柠汁和苏打水，杯口做盐边。做法是杯中加冰直接兑，最后放一片西柚。西柚的苦和酸把龙舌兰的泥土味收住，盐边让果香更明显，气泡负责清爽。它比玛格丽特更松弛，酒精度低、可以慢慢喝，是墨西哥人真正会点的国民鸡尾酒。如果你喜欢西柚的苦，它大概率比玛格丽特更合口味。",
+    mai_tai: "迈泰是 1944 年奥克兰 Trader Vic's 的 Victor Bergeron 创作的，据说是给两位大溪地朋友调的，他们尝了一口说 Maita'i——大溪地语的好极了，名字就这么定下来了。配方是陈年朗姆、橙皮利口酒、杏仁糖浆和青柠汁，做法是加冰摇匀，滤入装有碎冰的古典杯，用薄荷和青柠装饰。陈年朗姆的香草和酯香打底，杏仁糖浆带来明显的坚果甜，青柠把甜度拉住。它是热带风格的代表，也是最容易做甜的一杯——杏仁糖浆多 5 毫升，整杯就腻了。这杯酒问世后，朗姆在奥克兰的进口量一度明显上涨。",
+    espresso_martini: "浓缩咖啡马天尼是 1983 年伦敦的 Dick Bradsell 做的，据说一位年轻模特走进酒吧说要把他叫醒、然后再把他灌醉，他就用伏特加、咖啡利口酒和现萃浓缩咖啡调了这杯。配方是伏特加、咖啡利口酒、浓缩咖啡和一点糖浆，做法是加冰用力摇——摇出那层咖啡泡沫是关键。泡沫不只是好看，它承载了大部分香气，所以摇的时间要够、咖啡要新鲜。风味是烘焙的苦、咖啡的酸和糖的甜，酒体比看起来厚。它现在几乎是每家酒吧的必备，也是甜香型里少数不靠奶油和果汁的一杯。"
+  };
+
+  const DATA = {
+    ingredients: ING, presets: PRESETS, techs: TECHS,
+    ice: ICE, glasses: GLASSES, garnishes: GARNISHES, intros: INTROS
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = DATA;
+  else root.COCKTAIL_DATA = DATA;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/*
+ * Cocktail Lab · 评分引擎
+ * ------------------------------------------------------------
+ * 输入：{ items:[{id, amount}], tech, time, ice, glass, garnish, dry }
+ * 输出：酒精度、稀释、五维分数、总分、风味指纹、改进建议
+ *
+ * 评分沿用「五维」模型：
+ *   平衡 30 / 结构 25 / 温度与稀释 20 / 质地 15 / 干净度 10
+ */
+(function (root) {
+  'use strict';
+
+  const DATA = (typeof module !== 'undefined' && module.exports)
+    ? require('./data.js')
+    : root.COCKTAIL_DATA;
+
+  const ING = DATA.ingredients;
+  const TECHS = DATA.techs;
+  const ICE = DATA.ice;
+  const GLASSES = DATA.glasses;
+  const GARNISHES = DATA.garnishes;
+
+  const clamp = (v, a, b) => Math.min(b === undefined ? 100 : b, Math.max(a === undefined ? 0 : a, v));
+  const round1 = (v) => Math.round(v * 10) / 10;
+
+  /* 区间得分：区间内满分，区间外线性衰减 */
+  function band(v, lo, hi, slope) {
+    if (v < lo) return clamp(100 - (lo - v) * (slope || 8));
+    if (v > hi) return clamp(100 - (v - hi) * (slope || 8));
+    return 100;
+  }
+
+  /* 酸甜比得分：对数距离，容忍带内满分 */
+  function ratioScore(r, tol) {
+    const d = Math.abs(Math.log(Math.max(r, 0.02) / 0.88));
+    return d <= tol ? 100 : clamp(100 - 130 * (d - tol));
+  }
+
+  const STYLE = {
+    sour:     { label: '酸型', abv: [14, 27], dil: [0.20, 0.25], body: [120, 320], tol: 0.30 },
+    highball: { label: '长饮', abv: [5, 15],  dil: [0.10, 0.20], body: [25, 130],  tol: 0.42 },
+    spirit:   { label: '烈酒型', abv: [20, 40], dil: [0.18, 0.22], body: [170, 380], tol: 0.35 },
+    dessert:  { label: '甜香', abv: [8, 21],  dil: [0.22, 0.30], body: [150, 520], tol: 0.38 },
+    savory:   { label: '咸鲜', abv: [6, 15],  dil: [0.15, 0.25], body: [60, 230],  tol: 0.40 }
+  };
+
+  /* 出杯后杯子里的冰还在化的速度（占原液体积的比例 / 饱和上限） */
+  const MELT = { big: 0.025, cube: 0.05, crushed: 0.09 };
+
+  const VERB = { shake: '摇', stir: '搅', build: '放', muddle: '压', blend: '打', layer: '放' };
+
+  /* ---------------------------- 展开材料 ---------------------------- */
+  function expand(state) {
+    const list = [];
+    (state.items || []).forEach((it) => {
+      const def = ING[it.id];
+      if (!def || !(it.amount > 0)) return;
+      const per = def.mlPerUnit || 1;
+      list.push({ id: it.id, def, amount: it.amount, ml: it.amount * per });
+    });
+    return list;
+  }
+
+  function emptyResult() {
+    return {
+      empty: true, style: 'sour', styleLabel: '酸型',
+      total: 0, grade: { letter: '—', label: '还没有材料', tone: 'muted' },
+      scores: { balance: 0, structure: 0, temper: 0, texture: 0, clean: 0 },
+      radar: { sweet: 0, sour: 0, bitter: 0, aroma: 0, booze: 0, body: 0 },
+      abv: 0, abvPre: 0, preVol: 0, finalVol: 0, water: 0, temp: 0,
+      dilution: { pct: 0, target: [0, 0], score: 0, deltaMl: 0, status: 'in' },
+      breakdown: { tech: 0, dil: 0, temp: 0, glass: 0 },
+      tags: [], notes: [], caps: [], metrics: {}, techNote: ''
+    };
+  }
+
+  /* ---------------------------- 主计算 ---------------------------- */
+  function analyze(state, opts) {
+    opts = opts || {};
+    const list = expand(state);
+    if (!list.length) return emptyResult();
+
+    let preVol = 0, alc = 0, S = 0, A = 0, B = 0, AR = 0, BD = 0;
+    let citrusMl = 0, carbMl = 0, creamyMl = 0, mintMl = 0, eggMl = 0;
+    let absintheMl = 0, bittersDash = 0, tomatoMl = 0, coffeeMl = 0, spiritMl = 0;
+    let saltMl = 0, hotMl = 0, hasModifier = false, strongMods = 0;
+    const famWeight = {};
+
+    list.forEach(({ id, def, ml, amount }) => {
+      preVol += ml;
+      alc += ml * def.abv / 100;
+      S += ml * def.sweet;
+      A += ml * def.acid;
+      B += ml * def.bitter;
+      AR += ml * def.aroma;
+      BD += ml * def.body;
+
+      const f = def.fam[0];
+      famWeight[f] = (famWeight[f] || 0) + ml;
+
+      if (def.cat === 'acid') citrusMl += (id === 'lime' || id === 'lemon' || id === 'grapefruit') ? ml : 0;
+      if (def.carbonated) carbMl += ml;
+      if (def.creamy) creamyMl += ml;
+      if (id === 'mint') mintMl += ml;
+      if (id === 'egg_white') eggMl += ml;
+      if (id === 'absinthe') absintheMl += ml;
+      if (id === 'tomato') tomatoMl += ml;
+      if (id === 'espresso' || id === 'coffee_liqueur') coffeeMl += ml;
+      if (id === 'salt') saltMl += ml;
+      if (id === 'hot_sauce') hotMl += ml;
+      if (def.cat === 'spirit') spiritMl += ml;
+      if (def.cat === 'bitter') bittersDash += amount;
+      if (def.cat === 'modifier') { hasModifier = true; if (def.aroma >= 8) strongMods++; }
+    });
+
+    /* 装饰贡献香气 */
+    const gar = GARNISHES[state.garnish] || GARNISHES.none;
+    AR += (gar.aroma || 0) * 10;
+
+    /* 稀释与温度 */
+    const tech = TECHS[state.tech] || TECHS.shake;
+    const ice = ICE[state.ice] || ICE.cube;
+    let water = (tech.base + tech.rate * (state.time || 0)) * ice.factor;
+    if (state.tech === 'shake' && state.dry) water *= 0.94;
+    water = clamp(water, 0, 0.45);
+
+    const finalVol = preVol * (1 + water);
+    const abv = finalVol > 0 ? alc / finalVol * 100 : 0;
+    const temp = tech.temp + ice.tempAdj;
+
+    /* 每 100 ml 成品浓度 */
+    const k = finalVol > 0 ? 100 / finalVol : 0;
+    const Sc = S * k, Ac = A * k, Bc = B * k, ARc = AR * k, BDc = BD * k;
+
+    /* 风格判定 */
+    const carbShare = preVol ? carbMl / preVol : 0;
+    let style = 'spirit';
+    if (tomatoMl > 10) style = 'savory';
+    else if (creamyMl > 4 || coffeeMl > 6) style = 'dessert';
+    else if (carbMl >= 40) style = 'highball';
+    else if (citrusMl >= 8) style = 'sour';
+    else if (preVol && alc / preVol < 0.17) style = 'highball';
+
+    const st = STYLE[style];
+
+    /* ---------------- 1. 平衡 ---------------- */
+    let balance = 100;
+    if (style === 'savory') {
+      /* 咸鲜型：平衡靠酸、盐、鲜味，不靠糖 */
+      if (Ac > 420) balance -= (Ac - 420) * 0.3;
+      if (Ac < 90) balance -= (90 - Ac) * 0.25;
+      if (saltMl === 0 && state.garnish !== 'salt') balance -= 10;
+      if (hotMl > 4) balance -= (hotMl - 4) * 5;
+    } else {
+      const cands = [];
+      if (citrusMl >= 8 && Sc > 0) cands.push(ratioScore(Ac / Sc, st.tol));
+      /* 苦味可以替代酸来对抗甜，但只在苦味确实占分量时才算 */
+      if (Bc > 60 && Sc > 0 && Bc / Sc > 0.55) cands.push(ratioScore((Ac + Bc) / Sc, Math.max(st.tol, 0.38)));
+      if (cands.length) balance = Math.min(balance, Math.max.apply(null, cands));
+      if (!cands.length) {
+        /* 纯烈酒：只看甜度是否超标 */
+        const limit = style === 'dessert' ? 520 : 430;
+        if (Sc > limit) balance -= (Sc - limit) * 0.25;
+      }
+    }
+    /* 强度 */
+    balance -= Math.max(0, st.abv[0] - abv) * 7 + Math.max(0, abv - st.abv[1]) * 7;
+    /* 风味浓度：太淡像水，太冲像香精 */
+    if (ARc < 150) balance -= (150 - ARc) * 0.35;
+    if (ARc > 650) balance -= (ARc - 650) * 0.15;
+    balance = clamp(balance);
+
+    /* ---------------- 2. 结构与层次 ---------------- */
+    let structure = 0;
+    structure += alc > 8 ? 40 : 22;
+    structure += (hasModifier || (Ac > 6 && Sc > 40)) ? 20 : 6;
+    const hasFinish = bittersDash > 0 || absintheMl > 0 ||
+      ['peel', 'herb', 'olive', 'cherry'].indexOf(state.garnish) >= 0;
+    structure += hasFinish ? 15 : 5;
+
+    const fams = Object.keys(famWeight).filter((f) => famWeight[f] / preVol >= 0.07);
+    const famScore = fams.length === 1 ? 14 : fams.length <= 4 ? 25 : fams.length === 5 ? 18 : 10;
+    structure += famScore;
+    structure = clamp(structure);
+
+    /* ---------------- 3. 温度与稀释 ---------------- */
+    const needShake = citrusMl >= 8 || eggMl > 0 || creamyMl > 0;
+    let techFit = 100;
+    let techNote = '';
+    if (carbMl > 30 && state.tech !== 'build') {
+      techFit = 20; techNote = '气泡材料不该摇也不该搅';
+    } else if (needShake && state.tech === 'stir') {
+      techFit = 25; techNote = '含柑橘或蛋清，搅拌无法融合';
+    } else if (needShake && state.tech === 'build' && carbMl < 30 && style !== 'savory') {
+      techFit = 55; techNote = '直调可以，但风味融合不如摇匀';
+    } else if (!needShake && state.tech === 'shake' && style === 'spirit') {
+      techFit = 30; techNote = '烈酒型摇匀会过度进气、酒体浑浊';
+    } else if (state.tech === 'muddle' && mintMl === 0) {
+      techFit = 55; techNote = '没有可捣压的香草或水果';
+    } else if (state.tech === 'build' && carbMl === 0 && style === 'highball') {
+      techFit = 60; techNote = '长饮但没有任何气泡材料，稀释不足';
+    } else if (state.tech === 'blend' && style !== 'dessert') {
+      techFit = 55; techNote = '只有甜香或热带型适合打成冰沙';
+    }
+
+    const dilFit = band(water, st.dil[0], st.dil[1], 900);
+    const tempFit = clamp(100 - Math.max(0, temp - 2.5) * 12);
+    const glassFit = glassScore(style, state.glass, finalVol);
+    const temper = clamp(0.35 * techFit + 0.45 * dilFit + 0.10 * tempFit + 0.10 * glassFit);
+
+    /* ---------------- 4. 质地 ---------------- */
+    let texture = band(BDc, st.body[0], st.body[1], 0.5);
+    if (state.tech === 'shake') texture += tech.aeration * 5;
+    if (state.dry && eggMl > 0) texture += 6;
+    if (state.tech === 'layer' && style !== 'dessert') texture -= 8;
+    texture = clamp(texture);
+
+    /* ---------------- 5. 干净度 ---------------- */
+    const notes = [];
+    let clean = 100;
+    if (mintMl > 0 && state.tech === 'shake') { clean -= 8; notes.push({ level: 'warn', text: '薄荷入摇壶会碎成渣，建议拍打后最后放入' }); }
+    if (mintMl > 0 && state.tech === 'muddle') { clean -= 4; notes.push({ level: 'info', text: '薄荷轻压两三下就够，压出汁会带叶苦' }); }
+    if (absintheMl > 10) { clean -= 18; notes.push({ level: 'warn', text: '苦艾用量过大，茴香会盖住其他所有风味' }); }
+    if (bittersDash > 6) clean -= (bittersDash - 6) * 3;
+    if (creamyMl > 4 && Ac > 22) { clean -= 30; notes.push({ level: 'bad', text: '奶油或椰浆遇强酸会结絮，质地会变渣' }); }
+    if (tomatoMl > 0 && creamyMl > 4) { clean -= 30; notes.push({ level: 'bad', text: '番茄与奶制品同杯会絮凝' }); }
+    if (water < 0.05 && state.tech !== 'layer') { clean -= 12; notes.push({ level: 'warn', text: '几乎没有稀释，入口会酒精冲、香气闷' }); }
+    if (abv > 46) { clean -= 8; notes.push({ level: 'warn', text: '酒精度过高，口腔会被灼烧感占据' }); }
+    if (carbMl > 30 && (state.tech === 'shake' || state.tech === 'stir')) { clean -= 25; notes.push({ level: 'bad', text: '气泡在摇或搅的过程中会全部跑掉' }); }
+    if (strongMods >= 3) { clean -= 10; notes.push({ level: 'warn', text: '三种以上强香材料同杯，风味会打架' }); }
+    if (eggMl > 0 && !state.dry && state.tech === 'shake') { clean -= 5; notes.push({ level: 'info', text: '加蛋清时先干摇，泡沫会更细密稳定' }); }
+    if (!needShake && state.tech === 'shake' && style === 'spirit') { clean -= 6; notes.push({ level: 'info', text: '烈酒型摇匀会浑浊，失去清澈的酒体' }); }
+    clean = clamp(clean);
+
+    /* ---------------- 总分 + 一票否决 ---------------- */
+    let total = 0.30 * balance + 0.25 * structure + 0.20 * temper + 0.15 * texture + 0.10 * clean;
+
+    const caps = [];
+    if (list.length < 2) caps.push({ key: 'lonely', cap: 55, reason: '只有一种材料，还不构成一杯鸡尾酒' });
+    if (state.tech === 'stir' && citrusMl >= 8) caps.push({ key: 'stir_citrus', cap: 66, reason: '含柑橘却用搅拌：酸和酒没有融合' });
+    if (carbMl > 30 && (state.tech === 'shake' || state.tech === 'stir')) caps.push({ key: 'carb', cap: 58, reason: '气泡材料被摇没了' });
+    if (creamyMl > 4 && Ac > 22) caps.push({ key: 'curdle', cap: 52, reason: '奶制品遇酸结絮，已经是缺陷' });
+    if (absintheMl > 12) caps.push({ key: 'absinthe', cap: 60, reason: '苦艾过量，茴香盖住一切' });
+    if (!needShake && state.tech === 'shake' && style === 'spirit') caps.push({ key: 'overshake', cap: 84, reason: '烈酒型摇匀：酒体浑浊、过度进气' });
+    if (alc > 90) caps.push({ key: 'strong', cap: 66, reason: '纯酒精超过 90 ml，已经超出可饮范围' });
+    /* 化水偏离：小偏离封到 A 档，大偏离直接判缺陷 */
+    const dev = water > st.dil[1] ? water - st.dil[1] : Math.max(0, st.dil[0] - water);
+    if (dev > 0.08) {
+      caps.push(water > st.dil[1]
+        ? { key: 'watery', cap: 78, reason: '稀释过度：风味被冲散，收尾发空' }
+        : { key: 'tight', cap: 84, reason: '几乎没有化水：香气封闭、酒精顶鼻' });
+    } else if (dev > 0.025) {
+      caps.push({
+        key: 'off', cap: 92,
+        reason: water > st.dil[1] ? '化水超出目标，口感开始发水' : '化水低于目标，香气还没打开'
+      });
+    }
+
+    if (!opts.noCaps) caps.forEach((c) => { total = Math.min(total, c.cap); });
+    total = clamp(Math.min(total, 99));
+
+    /* ---------------- 风味标签 ---------------- */
+    const tagMap = {};
+    list.forEach(({ def, ml }) => {
+      const w = ml / 30;
+      Object.keys(def.tags || {}).forEach((t) => {
+        tagMap[t] = (tagMap[t] || 0) + def.tags[t] * w;
+      });
+    });
+    const maxTag = Math.max.apply(null, Object.values(tagMap).concat([1]));
+    const tags = Object.keys(tagMap)
+      .map((name) => ({ name, weight: tagMap[name], pct: Math.round(tagMap[name] / maxTag * 100) }))
+      .filter((t) => t.weight >= 0.9)
+      .sort((a, b) => b.weight - a.weight)
+      .slice(0, 8);
+
+    /* ---------------- 风味指纹 ---------------- */
+    const radar = {
+      sweet: clamp(Sc / 4.2),
+      sour: clamp(Ac / 3.4),
+      bitter: clamp(Bc / 4.2),
+      aroma: clamp(ARc / 6.2),
+      booze: clamp(abv * 3.0),
+      body: clamp(BDc / 3.0)
+    };
+
+    const result = {
+      empty: false,
+      style, styleLabel: st.label,
+      total: Math.round(total),
+      grade: gradeOf(total),
+      scores: {
+        balance: Math.round(balance), structure: Math.round(structure),
+        temper: Math.round(temper), texture: Math.round(texture), clean: Math.round(clean)
+      },
+      radar,
+      abv: round1(abv), abvPre: round1(preVol ? alc / preVol * 100 : 0),
+      preVol: Math.round(preVol), finalVol: Math.round(finalVol),
+      water: Math.round(water * 100), temp: round1(temp),
+      dilution: {
+        pct: round1(water * 100),
+        target: [Math.round(st.dil[0] * 100), Math.round(st.dil[1] * 100)],
+        score: Math.round(dilFit),
+        /* 正数 = 还差多少 ml 水；负数 = 多了多少 ml */
+        deltaMl: Math.round((clamp(water, st.dil[0], st.dil[1]) - water) * preVol),
+        status: water < st.dil[0] - 0.002 ? 'under' : water > st.dil[1] + 0.002 ? 'over' : 'in'
+      },
+      breakdown: {
+        tech: Math.round(techFit), dil: Math.round(dilFit),
+        temp: Math.round(tempFit), glass: Math.round(glassFit)
+      },
+      tags, notes, caps,
+      metrics: {
+        alcoholMl: Math.round(alc), sugar: Math.round(Sc), acid: Math.round(Ac),
+        bitter: Math.round(Bc), aroma: Math.round(ARc), body: Math.round(BDc)
+      },
+      techNote
+    };
+    result.flavor = buildFlavor(result, state);
+    return result;
+  }
+
+  /* ---------------------------- 杯型匹配 ---------------------------- */
+  function glassScore(style, glass, vol) {
+    const g = GLASSES[glass] || GLASSES.coupe;
+    let s = 100;
+    const tall = ['highball', 'copper', 'tiki', 'wine'];
+    if (style === 'highball' || style === 'savory') {
+      s = tall.indexOf(glass) >= 0 ? 100 : glass === 'rocks' ? 72 : 45;
+    } else if (style === 'spirit') {
+      s = (glass === 'rocks' || glass === 'martini' || glass === 'coupe') ? 100 : tall.indexOf(glass) >= 0 ? 60 : 80;
+    } else if (style === 'sour') {
+      s = (glass === 'coupe' || glass === 'martini') ? 100 : glass === 'rocks' ? 88 : 62;
+    } else {
+      s = (glass === 'coupe' || glass === 'rocks') ? 100 : 70;
+    }
+    if (vol > g.cap) s -= Math.min(40, (vol - g.cap) * 0.5);
+    return clamp(s);
+  }
+
+  /* ---------------------------- 评级 ---------------------------- */
+  function gradeOf(total) {
+    if (total >= 95) return { letter: 'A+', label: '可以端上吧台', tone: 'gold' };
+    if (total >= 88) return { letter: 'A', label: '好喝，结构完整', tone: 'gold' };
+    if (total >= 79) return { letter: 'B', label: '不错，还能再调', tone: 'green' };
+    if (total >= 68) return { letter: 'C', label: '能喝，但明显失衡', tone: 'amber' };
+    if (total >= 55) return { letter: 'D', label: '需要返工', tone: 'orange' };
+    return { letter: 'E', label: '这杯不能出', tone: 'red' };
+  }
+
+  /* ---------------------------- 风味描述 ---------------------------- */
+  function buildFlavor(res, state) {
+    const t = res.tags;
+    const name = (i) => (t[i] ? t[i].name : '');
+    const head = [name(0), name(1)].filter(Boolean).join(' × ') || '清淡';
+
+    const bits = [];
+    if (t[0]) bits.push('主调是' + t[0].name + (t[1] ? '和' + t[1].name : ''));
+    if (t[2]) bits.push('中段透出' + t[2].name);
+    if (res.scores.clean < 70) bits.push('尾段有杂味，收口不干净');
+    else if (res.metrics.bitter > 120) bits.push('收尾是一段干净的苦');
+    else if (res.metrics.sugar > 320) bits.push('收尾偏甜');
+    else bits.push('收尾干净');
+
+    const feel = [];
+    if (res.abv >= 28) feel.push('酒感强');
+    else if (res.abv <= 12) feel.push('酒感轻');
+    if ((state.items || []).some((i) => ING[i.id] && ING[i.id].carbonated)) feel.push('气泡感明显');
+    if ((state.items || []).some((i) => ING[i.id] && ING[i.id].creamy) || (state.items || []).some((i) => i.id === 'egg_white')) feel.push('口感绵密');
+    if (res.metrics.acid > 200) feel.push('酸度明亮');
+    if (feel.length) bits.push(feel.join('、'));
+
+    return { head, text: bits.join('，') + '。' };
+  }
+
+  /* ---------------------------- 改进建议 ---------------------------- */
+  function clone(state) { return JSON.parse(JSON.stringify(state)); }
+
+  function amountOf(st, id) {
+    const it = st.items.find((i) => i.id === id);
+    return it ? it.amount : 0;
+  }
+
+  function setAmount(st, id, amt) {
+    const it = st.items.find((i) => i.id === id);
+    const def = ING[id];
+    const per = def.mlPerUnit || 1;
+    const rounded = def.unit === 'dash' || def.unit === 'pinch' ? Math.round(amt / per * 2) / 2 : Math.round(amt / per);
+    if (it) {
+      it.amount = Math.max(0, rounded);
+      if (it.amount === 0) st.items = st.items.filter((x) => x !== it);
+    } else if (rounded > 0) {
+      st.items.push({ id, amount: rounded });
+    }
+  }
+
+  function addMl(st, id, ml) { setAmount(st, id, amountOf(st, id) + ml); }
+
+  function suggest(state, res) {
+    if (!res || res.empty) return { issues: [], projected: null, settled: false };
+    const caps = res.caps || [];
+    if (!caps.length && res.total >= 90 && res.dilution.status === 'in') {
+      return { issues: [], projected: null, settled: true };
+    }
+    if (caps.some((c) => c.key === 'lonely')) return { issues: [], projected: null, settled: false };
+
+    const issues = [];
+    const base = analyze(state, { noCaps: true }).total;
+    const capKeys = new Set(caps.map((c) => c.key));
+
+    const push = (key, dim, title, detail, fixLabel, apply, forced) => {
+      const st = clone(state);
+      apply(st);
+      const r2 = analyze(st, { noCaps: true });
+      const capped = analyze(st);
+      issues.push({
+        key, dim, title, detail, fixLabel, apply, forced: !!forced,
+        delta: Math.round(r2.total - base),
+        gain: Math.round(capped.total - res.total)
+      });
+    };
+
+    /* 硬伤优先：这些不修，其他调整都没有意义 */
+    caps.forEach((c) => {
+      if (c.key === 'carb') {
+        push('cap_carb', '硬伤', c.reason, '气泡一旦摇掉就补不回来，只能改手法。',
+          '改成直调', (s) => { s.tech = 'build'; s.time = 3; }, true);
+      } else if (c.key === 'curdle') {
+        push('cap_curdle', '硬伤', c.reason, '先移除奶制品，或者去掉酸，二选一。',
+          '移除椰浆 / 奶油', (s) => { setAmount(s, 'cream', 0); setAmount(s, 'coconut_cream', 0); }, true);
+      } else if (c.key === 'absinthe') {
+        push('cap_absinthe', '硬伤', c.reason, '苦艾当调味料用，几滴就够。',
+          '苦艾减到 5 ml', (s) => setAmount(s, 'absinthe', 5), true);
+      } else if (c.key === 'stir_citrus') {
+        push('cap_stir', '硬伤', c.reason, '酸需要和酒、糖在冰里被打散融合。',
+          '改成摇匀', (s) => { s.tech = 'shake'; s.time = 12; }, true);
+      } else if (c.key === 'overshake') {
+        push('cap_shake', '硬伤', c.reason, '搅拌只降温不进气，酒体才会清澈。',
+          '改成搅拌', (s) => { s.tech = 'stir'; s.time = 30; }, true);
+      } else if (c.key === 'strong') {
+        push('cap_strong', '硬伤', c.reason, '这已经接近纯饮烈酒，不是鸡尾酒了。',
+          '基酒 -20 ml、苏打 +40 ml', (s) => {
+            const sp = s.items.find((i) => ING[i.id] && ING[i.id].cat === 'spirit');
+            if (sp) addMl(s, sp.id, -20);
+            addMl(s, 'soda', 40);
+          }, true);
+      }
+    });
+
+    const r = res.metrics;
+    const ratio = r.acid > 0 ? (r.acid + 0.55 * r.bitter) / Math.max(r.sugar, 1) : 0;
+
+    /* 平衡 */
+    if (ratio > 1.35) {
+      const need = Math.max(2.5, Math.min(20, Math.round((r.acid / 0.88 - r.sugar) / 9 * 2) / 2));
+      push('too_sour', '平衡', '酸压过了甜',
+        `酸感比甜感高约 ${Math.round((ratio - 1) * 100)}%，入口会扎嘴。`,
+        `糖浆 +${need} ml`, (s) => addMl(s, 'syrup', need));
+    } else if (ratio > 0 && ratio < 0.62) {
+      const need = Math.max(2.5, Math.min(20, Math.round((r.sugar * 0.88 - r.acid) / 9.5 * 2) / 2));
+      push('too_sweet', '平衡', '甜盖住了酸',
+        `甜感比酸感高约 ${Math.round((1 - ratio) * 100)}%，喝起来会发腻、发闷。`,
+        `青柠汁 +${need} ml`, (s) => addMl(s, 'lime', need));
+    }
+    if (r.acid < 20 && r.sugar > 430) {
+      push('sweet_flat', '平衡', '没有酸来立骨架',
+        '纯甜型配方缺少酸度，味道会塌在舌头上。',
+        '青柠汁 +5 ml', (s) => addMl(s, 'lime', 5));
+    }
+    if (r.bitter > 260 && r.sugar < 180) {
+      push('too_bitter', '平衡', '苦得发干',
+        '苦味物质没有足够的甜和酒体来托，会发干、发麻。',
+        '苦味酒 -5 ml', (s) => {
+          ['campari', 'amaro', 'aperol'].forEach((id) => { const v = amountOf(s, id); if (v > 0) setAmount(s, id, Math.max(0, v - 5)); });
+        });
+    }
+
+    /* 结构 */
+    const hasFinish = (state.items || []).some((i) => ING[i.id] && ING[i.id].cat === 'bitter') ||
+      ['peel', 'herb', 'olive', 'cherry'].indexOf(state.garnish) >= 0;
+    if (res.scores.structure < 82 && !hasFinish) {
+      push('no_finish', '结构', '缺一个收尾',
+        '香气只停在入口，没有东西把味道收住。',
+        '苦精 2 dash + 柑橘皮油', (s) => { s.items.push({ id: 'angostura', amount: 2 }); s.garnish = 'peel'; });
+    }
+    if (res.scores.structure < 78 && res.metrics.acid > 20 && res.metrics.sugar > 40) {
+      push('no_bridge', '结构', '基酒和酸之间没有桥',
+        '酒和酸直接对撞，中段会空。加一点利口酒能把两头接起来。',
+        '君度 +10 ml', (s) => addMl(s, 'cointreau', 10));
+    }
+
+    /* 温度与稀释 */
+    if (res.techNote && !capKeys.has('carb') && !capKeys.has('overshake') && !capKeys.has('stir_citrus')) {
+      let target = 'shake';
+      if (res.style === 'highball' || res.style === 'savory') target = 'build';
+      else if (res.style === 'spirit') target = 'stir';
+      const label = { shake: '改成摇匀', stir: '改成搅拌', build: '改成直调' }[target];
+      const t = TECHS[target];
+      push('tech', '温度与稀释', '手法不合适', res.techNote, label,
+        (s) => { s.tech = target; s.time = t.def; s.ice = target === 'build' ? 'cube' : s.ice; });
+    }
+    /* 化水：温度与稀释里权重最大的一项，单独给到可执行的量 */
+    const di = res.dilution;
+    const dl = STYLE[res.style].dil;
+    const w = di.pct / 100;
+    const curTech = TECHS[state.tech];
+    const meltRate = curTech.rate * ((ICE[state.ice] || ICE.cube).factor || 1);
+    if (di.status === 'under') {
+      const mid = (dl[0] + dl[1]) / 2;
+      const needMl = Math.max(1, Math.round((mid - w) * res.preVol));
+      const step = Math.max(1, Math.round((mid - w) / Math.max(meltRate, 0.001)));
+      const canTime = state.time + step <= curTech.max;
+      push('under_diluted', '化水', '化水不够，香气被酒精压住',
+        `现在 ${di.pct}%，目标 ${di.target[0]}–${di.target[1]}%，还差约 ${needMl} ml 水。`,
+        canTime ? `再${VERB[state.tech]} ${step} ${curTech.unit}` : '改摇匀 12 秒（补足化水）',
+        (s) => {
+          if (canTime) s.time = Math.min(TECHS[s.tech].max, s.time + step);
+          else { s.tech = 'shake'; s.time = 12; }
+        });
+    } else if (di.status === 'over') {
+      const excess = Math.max(1, Math.round((w - dl[1]) * res.preVol));
+      const step = Math.max(1, Math.round((w - dl[1]) / Math.max(meltRate, 0.001)));
+      const canTime = state.time - step >= curTech.min;
+      push('over_diluted', '化水', '水太多，风味被冲散',
+        `现在 ${di.pct}%，超出上限 ${di.target[1]}% 约 ${excess} ml。`,
+        canTime ? `缩短 ${step} ${curTech.unit}` : '换大块冰，或改摇匀 10 秒',
+        (s) => {
+          if (canTime) s.time = Math.max(TECHS[s.tech].min, s.time - step);
+          else { s.ice = 'big'; }
+        });
+    }
+
+    /* 质地 */
+    if (res.scores.texture < 70) {
+      if (res.style === 'highball' || res.style === 'savory') {
+        push('thin', '质地', '口感太轻',
+          '像兑了水的果汁，缺少能挂住舌头的重量。',
+          '基酒 +10 ml、苏打 -20 ml', (s) => {
+            const sp = s.items.find((i) => ING[i.id] && ING[i.id].cat === 'spirit');
+            if (sp) addMl(s, sp.id, 10);
+            if (amountOf(s, 'soda') > 25) addMl(s, 'soda', -20);
+          });
+      } else {
+        push('thin', '质地', '口感太薄',
+          '酒体撑不住香气，喝起来会散。',
+          '蛋清 +15 ml', (s) => addMl(s, 'egg_white', 15));
+      }
+    }
+
+    /* 干净度 */
+    if (res.scores.clean < 82 && !capKeys.has('carb') && !capKeys.has('curdle') && !capKeys.has('absinthe')) {
+      const first = (res.notes || [])[0];
+      if (first) {
+        const key = 'clean_' + first.text.slice(0, 6);
+        push(key, '干净度', first.text.split('；')[0],
+          '干净度一票否决，优先级高于任何比例调整。',
+          '按提示修正', (s) => {
+            if ((s.items || []).some((i) => i.id === 'mint') && (s.tech === 'muddle' || s.tech === 'shake')) { s.tech = 'build'; s.time = 2; }
+            if (amountOf(s, 'absinthe') > 10) setAmount(s, 'absinthe', 5);
+            if (res.metrics.acid > 22) ['cream', 'coconut_cream'].forEach((id) => setAmount(s, id, 0));
+            if (TECHS[s.tech] && (s.tech === 'shake' || s.tech === 'stir') &&
+              (s.items || []).some((i) => ING[i.id] && ING[i.id].carbonated)) { s.tech = 'build'; s.time = 3; }
+          });
+      }
+    }
+
+    /* 酒精度 */
+    if (res.abv > STYLE[res.style].abv[1] + 1) {
+      push('too_strong', '平衡', '酒感压过风味',
+        `成品 ${res.abv}% ABV，高于${res.styleLabel}的常见区间。`,
+        '苏打水 +30 ml', (s) => addMl(s, 'soda', 30));
+    } else if (res.abv < STYLE[res.style].abv[0] - 1) {
+      push('too_weak', '平衡', '太淡了',
+        `成品只有 ${res.abv}% ABV，风味托不起来。`,
+        '基酒 +15 ml', (s) => {
+          const sp = s.items.find((i) => ING[i.id] && ING[i.id].cat === 'spirit');
+          if (sp) addMl(s, sp.id, 15);
+        });
+    }
+
+    /* 兜底：低分但没有命中具体规则时，给一个可执行的小调整 */
+    if (!issues.length && res.total < 90) {
+      const ops = [
+        ['糖浆 +5 ml', (s) => addMl(s, 'syrup', 5)],
+        ['青柠汁 +5 ml', (s) => addMl(s, 'lime', 5)],
+        ['苏打水 +20 ml', (s) => addMl(s, 'soda', 20)],
+        ['基酒 +10 ml', (s) => {
+          const sp = s.items.find((i) => ING[i.id] && ING[i.id].cat === 'spirit');
+          if (sp) addMl(s, sp.id, 10);
+        }],
+        ['苦精 +2 dash', (s) => { s.items.push({ id: 'angostura', amount: 2 }); }]
+      ];
+      let best = null;
+      ops.forEach(([label, apply]) => {
+        const st = clone(state);
+        apply(st);
+        const d = analyze(st, { noCaps: true }).total - base;
+        if (d > 0 && (!best || d > best.delta)) {
+          best = {
+            key: 'generic', dim: '整体', title: '再补一口气',
+            detail: '当前这杯还差一点完成度，先试一个最小改动。',
+            fixLabel: label, delta: Math.round(d), gain: Math.round(analyze(st).total - res.total), apply
+          };
+        }
+      });
+      if (best) issues.push(best);
+    }
+
+    /* 排序 + 去重 + 取前三 */
+    const seen = new Set();
+    const picked = [];
+    issues.sort((a, b) => (b.forced ? 1 : 0) - (a.forced ? 1 : 0) || b.gain - a.gain).forEach((it) => {
+      if (seen.has(it.key) || seen.has('label:' + it.fixLabel)) return;
+      if (!it.forced && it.gain <= 0) return;
+      seen.add(it.key);
+      seen.add('label:' + it.fixLabel);
+      picked.push(it);
+    });
+    const top = picked.slice(0, 3);
+
+    let projected = null;
+    if (top.length) {
+      const st = clone(state);
+      top.forEach((it) => it.apply(st));
+      projected = { score: analyze(st).total };
+      projected.delta = projected.score - res.total;
+    }
+    return { issues: top, projected, settled: false };
+  }
+
+  /* ---------------------------- 饮用窗口 ---------------------------- */
+  /* 出杯后的化水曲线：杯里留冰才会继续化，饱和速度由冰型和手法决定 */
+  function timeline(state, res) {
+    if (!res || res.empty) return null;
+    const st = STYLE[res.style];
+    const pour = res.dilution.pct / 100;
+    const wLo = Math.max(0.04, st.dil[0] - 0.01);
+    const wHi = st.dil[1] + 0.04;
+    const onIce = !!state.onIce;
+    let dmax = MELT[state.ice] || 0.08;
+    if (state.tech === 'shake' || state.tech === 'blend' || state.tech === 'muddle') dmax *= 0.72;
+    if (state.glass === 'copper') dmax *= 0.8;
+
+    const tau = 4.5;
+    const TMAX = 15, N = 30;
+    const D = (t) => pour + (onIce ? dmax * (1 - Math.exp(-t / tau)) : 0);
+    const points = [];
+    for (let i = 0; i <= N; i++) {
+      const t = TMAX * i / N;
+      points.push({ t, d: D(t) });
+    }
+
+    let start = null, end = null;
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i];
+      const inside = p.d >= wLo && p.d <= wHi;
+      if (inside) { if (start === null) start = p.t; end = p.t; }
+      else if (start !== null) break;
+    }
+
+    let status;
+    if (pour > wHi) status = 'over';
+    else if (start === null) status = 'never';
+    else if (start > 0.4) status = 'wait';
+    else status = 'in';
+
+    return { onIce, pour, band: [wLo, wHi], target: st.dil, points, start, end, status, TMAX };
+  }
+
+  const API = { analyze, suggest, timeline, gradeOf, STYLE, TECHS, ING, MELT };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  else root.CocktailEngine = API;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Cocktail Lab · 交互层 */
+(function () {
+  'use strict';
+
+  const D = window.COCKTAIL_DATA;
+  const E = window.CocktailEngine;
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    items: [], tech: 'shake', time: 12, ice: 'cube',
+    glass: 'coupe', garnish: 'none', dry: false, onIce: false, baseId: null
+  };
+
+  const CAT_LABEL = {
+    spirit: '基酒', acid: '酸', sweet: '甜', modifier: '加香酒 / 利口酒',
+    bitter: '苦精', mixer: '气泡 / 稀释', texture: '质地'
+  };
+  const CAT_ORDER = ['spirit', 'acid', 'sweet', 'modifier', 'bitter', 'mixer', 'texture'];
+
+  const DIMS = [
+    ['平衡', 'balance', 30], ['结构与层次', 'structure', 25],
+    ['温度与稀释', 'temper', 20], ['质地', 'texture', 15], ['干净度', 'clean', 10]
+  ];
+
+  const svg = (body) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+
+  const ICONS = {
+    shake: svg('<path d="M8 8.5h8l-1.1 10.6a1 1 0 0 1-1 .9h-3.8a1 1 0 0 1-1-.9L8 8.5z"/><path d="M7 8.5h10"/><path d="M9.6 4h4.8l.6 4.5H9L9.6 4z"/>'),
+    stir: svg('<path d="M12 4.5v15"/><ellipse cx="12" cy="3.4" rx="1.5" ry="1.2"/><path d="M10.4 19.5h3.2"/>'),
+    build: svg('<path d="M6.5 7h11l-1.3 12.1a1 1 0 0 1-1 .9H8.8a1 1 0 0 1-1-.9L6.5 7z"/><path d="M8.6 11.2l2-1.9 1.6 1.5"/><path d="M12.8 15.4l2-1.9"/>'),
+    muddle: svg('<path d="M4.5 19.5C4.5 12 9.6 6.4 19.5 5c-.9 9.7-6.4 14.5-15 14.5z"/><path d="M4.5 19.5L11 13"/>'),
+    blend: svg('<path d="M12 3.5c3.6 2 3.6 5.4 0 7.4s-3.6 5.4 0 7.4"/><path d="M8.6 6.2c-2.2 2.6-.6 4.6 1.4 5.6"/><path d="M15.4 17.8c2.2-2.6.6-4.6-1.4-5.6"/>'),
+    layer: svg('<path d="M5.5 5.5h13v12.8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V5.5z"/><path d="M5.5 10h13"/><path d="M5.5 14.5h13"/>')
+  };
+
+  const TONE = { gold: '#e0a75e', green: '#86b483', amber: '#c9973f', orange: '#d08a5a', red: '#dd7a6d', muted: '#776b62' };
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+
+  /* ------------------------------ 自定义配方存储 ------------------------------ */
+
+  const STORE_KEY = 'cocktail-lab.recipes.v1';
+
+  function readSaved() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  let saved = readSaved();
+
+  let sortBy = 'time';        // time | score
+  let spiritFilter = 'all';   // 'all' | 基酒 id | ''（无酒精）
+  let pendingDelete = null;
+  let pendingTimer = null;
+
+  function savedMeta(rec) {
+    const res = E.analyze({
+      items: rec.items || [], tech: rec.tech, time: rec.time, ice: rec.ice,
+      glass: rec.glass, garnish: rec.garnish, dry: rec.dry, onIce: rec.onIce
+    });
+    const sp = (rec.items || []).find((i) => D.ingredients[i.id] && D.ingredients[i.id].cat === 'spirit');
+    return {
+      score: rec.score == null ? res.total : rec.score,
+      style: res.style,
+      styleLabel: res.styleLabel,
+      spirit: sp ? sp.id : '',
+      spiritLabel: sp ? (SPIRIT_SHORT[sp.id] || '其他') : '无酒精'
+    };
+  }
+
+  function savedSorted() {
+    let arr = saved.slice();
+    if (spiritFilter !== 'all') arr = arr.filter((r) => savedMeta(r).spirit === spiritFilter);
+    arr.sort((a, b) => {
+      if (sortBy === 'score') return (b.score || 0) - (a.score || 0) || (b.ts || 0) - (a.ts || 0);
+      return (b.ts || 0) - (a.ts || 0);
+    });
+    return arr;
+  }
+
+  /* ------------------------------ 配方菜单 ------------------------------ */
+
+  function spiritOptions() {
+    let html = '<option value="all">全部基酒</option>';
+    Object.keys(SPIRIT_SHORT).forEach((k) => {
+      html += `<option value="${k}">${SPIRIT_SHORT[k]}</option>`;
+    });
+    return html + '<option value="">无酒精</option>';
+  }
+
+  function updatePresetLabel() {
+    const name = $('preset-label');
+    const meta = $('preset-meta');
+    if (!name || !meta) return;
+    const rec = state.baseId ? saved.find((r) => r.id === state.baseId) : null;
+    if (rec) {
+      name.textContent = '★ ' + rec.name;
+      meta.textContent = rec.score + ' 分';
+      return;
+    }
+    const p = state.baseId ? D.presets.find((x) => x.id === state.baseId) : null;
+    if (p) {
+      name.textContent = p.name;
+      meta.textContent = p.family;
+      return;
+    }
+    name.textContent = '自由创作';
+    meta.textContent = state.items.length ? '已修改' : '从零开始';
+  }
+
+  function renderMenu() {
+    const body = $('menu-body');
+    if (!body) return;
+    const list = savedSorted();
+    let html = '';
+
+    if (saved.length) {
+      const filtered = list.length !== saved.length;
+      html += `<div class="menu-tools">
+        <span class="saved-title">我的特调 <b>${filtered ? list.length + '/' + saved.length : saved.length}</b></span>
+        <div class="mini-seg" role="group" aria-label="排序">
+          <button type="button" data-sort="time" aria-pressed="${sortBy === 'time'}">最近</button>
+          <button type="button" data-sort="score" aria-pressed="${sortBy === 'score'}">分数</button>
+        </div>
+        <select id="saved-spirit" aria-label="按基酒筛选">${spiritOptions()}</select>
+      </div>`;
+    }
+
+    if (list.length) {
+      html += '<div class="menu-list">';
+      list.forEach((r) => {
+        const m = savedMeta(r);
+        const cur = state.baseId === r.id;
+        const armed = pendingDelete === r.id;
+        const flavor = (r.flavor || []).join('/');
+        html += `<div class="menu-item${cur ? ' is-cur' : ''}">
+          <button class="mi-pick" type="button" data-pick="${r.id}" data-kind="saved">
+            <span class="mi-main"><b>${esc(r.name)}</b><i>${esc(flavor)} · ${esc(m.spiritLabel)}</i></span>
+            <span class="mi-score">${m.score}</span>
+          </button>
+          <button class="mi-del${armed ? ' armed' : ''}" type="button" data-del="${r.id}"
+            aria-label="${armed ? '确认删除' : '删除'}${esc(r.name)}">${armed ? '确认' : '×'}</button>
+        </div>`;
+      });
+      html += '</div>';
+    } else if (saved.length) {
+      html += '<div class="menu-empty">这个基酒下还没有保存的特调。</div>';
+    } else {
+      html += '<div class="menu-empty">还没有保存的特调 —— 调好一杯后点「保存特调」。</div>';
+    }
+
+    html += '<div class="menu-group">经典配方</div><div class="menu-list">';
+    D.presets.forEach((p) => {
+      html += `<div class="menu-item${state.baseId === p.id ? ' is-cur' : ''}">
+        <button class="mi-pick" type="button" data-pick="${p.id}" data-kind="classic">
+          <span class="mi-main"><b>${p.name}</b><i>${p.family} · ${p.en}</i></span>
+        </button>
+        <button class="mi-info" type="button" data-info="${p.id}" aria-label="查看 ${p.name} 的详情">i</button>
+      </div>`;
+    });
+    html += '</div>';
+
+    body.innerHTML = html;
+    const sp = $('saved-spirit');
+    if (sp) sp.value = spiritFilter;
+  }
+
+  function openMenu() {
+    pendingDelete = null;
+    renderMenu();
+    $('menu-sheet').hidden = false;
+    $('menu-backdrop').hidden = false;
+    document.body.classList.add('picker-open');
+    $('menu-body').scrollTop = 0;
+  }
+
+  function closeMenu() {
+    $('menu-sheet').hidden = true;
+    $('menu-backdrop').hidden = true;
+    document.body.classList.remove('picker-open');
+    pendingDelete = null;
+  }
+
+  function selectRecipe(id, kind) {
+    if (kind === 'saved') {
+      const rec = saved.find((r) => r.id === id);
+      if (rec) applySaved(rec);
+    } else {
+      applyPreset(id);
+    }
+    closeMenu();
+  }
+
+  function handleDelete(id) {    if (pendingDelete !== id) {
+      pendingDelete = id;
+      renderMenu();
+      clearTimeout(pendingTimer);
+      pendingTimer = setTimeout(() => {
+        pendingDelete = null;
+        if (!$('menu-sheet').hidden) renderMenu();
+      }, 3000);
+      return;
+    }
+    saved = saved.filter((r) => r.id !== id);
+    writeSaved();
+    if (state.baseId === id) {
+      state.baseId = null;
+      updatePresetLabel();
+    }
+    pendingDelete = null;
+    clearTimeout(pendingTimer);
+    renderMenu();
+    toast('已删除');
+  }
+
+  /* ------------------------------ 配方详情 ------------------------------ */
+
+  let detailId = null;
+
+  function openDetail(id) {
+    const p = D.presets.find((x) => x.id === id);
+    if (!p) return;
+    detailId = id;
+
+    const t = D.techs[p.tech];
+    const ing = p.items.map(([iid, amt]) => {
+      const def = D.ingredients[iid];
+      return `<li><span>${def.name}</span><i>${amt} ${unitOf(def)}</i></li>`;
+    }).join('');
+
+    const chips = [p.family, `${t.label} ${p.time} ${t.unit}`, D.glasses[p.glass].label,
+      D.garnishes[p.garnish].label].filter(Boolean)
+      .map((x) => `<span>${x}</span>`).join('');
+
+    $('detail-title').textContent = p.name;
+    $('detail-body').innerHTML = `
+      <div class="detail-en">${p.en}</div>
+      <div class="detail-chips">${chips}</div>
+      <p class="detail-text">${(D.intros && D.intros[id]) || p.note || ''}</p>
+      <div class="detail-h">配方</div>
+      <ul class="detail-list">${ing}</ul>`;
+
+    closeMenu();
+    $('detail-sheet').hidden = false;
+    $('detail-backdrop').hidden = false;
+    document.body.classList.add('picker-open');
+    $('detail-body').scrollTop = 0;
+  }
+
+  function closeDetail() {
+    $('detail-sheet').hidden = true;
+    $('detail-backdrop').hidden = true;
+    document.body.classList.remove('picker-open');
+    detailId = null;
+  }
+
+  function loadDetail() {
+    if (!detailId) return;
+    const id = detailId;
+    closeDetail();
+    applyPreset(id);
+  }
+
+  function bindMenu() {
+    $('preset-btn').addEventListener('click', openMenu);
+    $('menu-close').addEventListener('click', closeMenu);
+    $('menu-backdrop').addEventListener('click', closeMenu);
+    $('detail-close').addEventListener('click', closeDetail);
+    $('detail-backdrop').addEventListener('click', closeDetail);
+    $('detail-load').addEventListener('click', loadDetail);
+
+    $('menu-body').addEventListener('click', (e) => {
+      const sort = e.target.closest('[data-sort]');
+      if (sort) { sortBy = sort.dataset.sort; renderMenu(); return; }
+      const del = e.target.closest('[data-del]');
+      if (del) { handleDelete(del.dataset.del); return; }
+      const info = e.target.closest('[data-info]');
+      if (info) { openDetail(info.dataset.info); return; }
+      const pick = e.target.closest('[data-pick]');
+      if (pick) { selectRecipe(pick.dataset.pick, pick.dataset.kind); }
+    });
+    $('menu-body').addEventListener('change', (e) => {
+      if (e.target.id === 'saved-spirit') {
+        spiritFilter = e.target.value;
+        renderMenu();
+      }
+    });
+  }
+
+  function writeSaved() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(saved));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* ------------------------------ 命名 ------------------------------ */
+
+  const SPIRIT_SHORT = {
+    rum_white: '朗姆', rum_aged: '陈年朗姆', gin: '金酒', vodka: '伏特加',
+    bourbon: '波本', rye: '黑麦', scotch: '苏格兰', scotch_peat: '泥煤',
+    tequila: '龙舌兰', cognac: '干邑', pisco: '皮斯科'
+  };
+
+  /* 风味词的「修饰词」优先度：越小越靠前，>=3 视为果香/主体 */
+  const MOD_RANK = {
+    烟熏: 0, 泥煤: 0, 碘: 0,
+    咖啡: 1, 烘焙: 1, 可可: 1, 蜂蜜: 1, 姜: 1, 辛辣: 1, 杏仁: 1, 坚果: 1, 奶香: 1, 椰: 1,
+    香料: 2, 肉桂: 2, 丁香: 2, 苦: 2, 苦橙: 2, 龙胆: 2, 草本: 2, 杜松: 2,
+    薄荷: 2, 茴香: 2, 甘草: 2, 樱桃: 2, 葡萄: 2, 橡木: 2
+  };
+
+  /* 每个风味词给两个意象：前者偏氛围，后者偏场景/地点 */
+  const MOOD = {
+    烟熏: ['暮色', '旧木'], 泥煤: ['炉边', '礁石'], 碘: ['海雾', '礁石'],
+    咖啡: ['深夜', '黑潮'], 烘焙: ['深焙', '焦香'], 可可: ['绒夜', '可可'],
+    蜂蜜: ['蜜色', '暖光'], 姜: ['辛口', '火气'], 辛辣: ['火气', '辣味'],
+    青柠: ['海风', '青屿'], 柠檬: ['晨光', '柠檬园'], 柑橘: ['日光', '橘子汽水'],
+    西柚: ['柚光', '粉雾'], 橙皮: ['日晒', '橙园'], 薄荷: ['凉夜', '薄荷田'],
+    草本: ['花园', '青苔'], 杜松: ['松间', '林地'], 花香: ['花房', '花街'],
+    甘蔗: ['蔗园', '糖岛'], 橡木: ['木屋', '旧桶'], 香草: ['暖房', '香草荚'],
+    热带: ['岛屿', '南岸'], 菠萝: ['岛风', '菠萝园'], 椰: ['椰林', '白沙滩'],
+    奶香: ['云顶', '奶雾'], 莓果: ['莓园', '红果'], 樱桃: ['红唇', '樱桃'],
+    葡萄: ['葡萄园', '酒窖'], 番茄: ['菜园', '红土'], 鲜味: ['海味', '咸风'],
+    苦: ['尾苦', '苦艾'], 苦橙: ['橙花', '苦橙'], 龙胆: ['山根', '龙胆'],
+    茴香: ['绿雾', '茴香'], 香料: ['香料铺', '暖辛'], 辛香: ['黑麦田', '辛香'],
+    谷物: ['麦田', '谷仓'], 焦糖: ['琥珀', '暖糖'], 咸: ['海盐', '盐风']
+  };
+
+  /* 同时出现会打架的时间意象，不做拼接 */
+  const TIMEY = ['晨光', '日光', '日晒', '暮色', '深夜', '凉夜', '绒夜', '暖光'];
+
+  function nameIdeas(res) {
+    if (!res || res.empty) return ['特调'];
+    const skip = ['甜', '气泡', '质地', '中性', '咸'];
+    const tags = res.tags.filter((t) => skip.indexOf(t.name) < 0).slice(0, 4).map((t) => t.name);
+    const sp = state.items.find((i) => D.ingredients[i.id] && D.ingredients[i.id].cat === 'spirit');
+    const spirit = sp ? SPIRIT_SHORT[sp.id] : '';
+    const fam = sp ? D.ingredients[sp.id].fam[0] : '';
+    const rank = (n) => (MOD_RANK[n] === undefined ? 3 : MOD_RANK[n]);
+    const sorted = tags.slice().sort((a, b) => rank(a) - rank(b));
+    const mod = sorted.find((n) => rank(n) < 3);
+    const fruit = sorted.find((n) => rank(n) >= 3 && n !== fam) || sorted.find((n) => rank(n) >= 3);
+
+    const out = [];
+    const add = (v) => { if (v && out.indexOf(v) < 0) out.push(v); };
+
+    /* 菜单式：先给出好读、能直接写进酒单的名字 */
+    if (spirit && fruit) add(spirit + fruit);
+    else if (spirit && mod) add(spirit + mod);
+    if (mod && fruit) add(mod + fruit);
+    else if (mod && sorted[1] && sorted[1] !== mod) add(mod + sorted[1]);
+
+    /* 意象式：氛围词 + 场景词，尽量不覆盖上面的菜单名 */
+    const mA = mod && MOOD[mod] ? MOOD[mod][0] : '';
+    const mB = mod && MOOD[mod] ? MOOD[mod][1] : '';
+    const fA = fruit && MOOD[fruit] ? MOOD[fruit][0] : '';
+    const fB = fruit && MOOD[fruit] ? MOOD[fruit][1] : '';
+    if (mA && fA && !(TIMEY.indexOf(mA) >= 0 && TIMEY.indexOf(fA) >= 0)) add(mA + fA);
+    if (fB) add(fB);
+    if (fA) add(fA);
+    if (mB) add(mB);
+    if (mA) add(mA);
+
+    if (!out.length) add((tags[0] || '无题') + (tags[1] || ''));
+    add('特调');
+    return out.slice(0, 6);
+  }
+
+  /* ------------------------------ 启动自检 ------------------------------ */
+
+  function showWarn(msg) {
+    const w = $('boot-warn');
+    if (!w) return;
+    w.hidden = false;
+    w.innerHTML = '页面出错：<b>' + String(msg) + '</b><br>把这句话截图发我，就能定位问题。';
+  }
+
+  window.addEventListener('error', function (e) {
+    if (!window.__APP_OK) showWarn(e.message || '未知脚本错误');
+  });
+
+  /* ------------------------------ 工具 ------------------------------ */
+
+  function unitOf(def) { return def.unit === 'dash' ? 'dash' : def.unit === 'leaf' ? '叶' : def.unit === 'pinch' ? '撮' : 'ml'; }
+  function maxOf(def) {
+    if (def.max) return def.max;
+    if (def.unit === 'dash') return 8;
+    if (def.unit === 'leaf') return 16;
+    if (def.cat === 'spirit') return 150;
+    return 120;
+  }
+  function stepOf(def) { return def.unit === 'dash' || def.unit === 'pinch' ? 0.5 : 1; }
+  function defaultAmount(def) {
+    if (def.unit === 'dash') return 2;
+    if (def.unit === 'leaf') return 8;
+    if (def.unit === 'pinch') return 1;
+    if (def.cat === 'spirit') return 45;
+    if (def.cat === 'acid') return 20;
+    if (def.cat === 'sweet') return 15;
+    if (def.cat === 'modifier') return 20;
+    if (def.cat === 'mixer') return 60;
+    if (def.cat === 'texture') return 15;
+    return 15;
+  }
+  function fmtAmt(def, v) {
+    const n = Math.round(v * 10) / 10;
+    return Number.isInteger(n) ? n : n.toFixed(1);
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 1500);
+  }
+
+  /* ------------------------------ 初始化 ------------------------------ */
+
+  function init() {
+    bindMenu();
+    updatePresetLabel();
+    buildPicker();
+    fillGlass();
+    fillGarnish();
+    buildTechGrid();
+    buildIceSeg();
+    bindPicker();
+    bindSave();
+    bind();
+    applyPreset('daiquiri');
+    $('boot-warn').hidden = true;
+    window.__APP_OK = true;
+  }
+
+  /* 材料面板：不用原生 select，避免 iOS 上的选择器问题 */
+  function buildPicker() {
+    const body = $('picker-body');
+    let html = '';
+    CAT_ORDER.forEach((cat) => {
+      const ids = Object.keys(D.ingredients).filter((id) => D.ingredients[id].cat === cat);
+      if (!ids.length) return;
+      html += `<section class="pick-group" data-cat="${cat}"><h5>${CAT_LABEL[cat]}</h5><div class="chips">`;
+      ids.forEach((id) => {
+        const d = D.ingredients[id];
+        const key = (d.name + ' ' + (d.en || '')).toLowerCase();
+        html += `<button class="chip" type="button" data-id="${id}" data-search="${key}">
+          <b>${d.name}</b><i>+${defaultAmount(d)}${unitOf(d)}</i>
+        </button>`;
+      });
+      html += '</div></section>';
+    });
+    body.innerHTML = html;
+
+    body.addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      addItem(chip.dataset.id);
+      const name = chip.querySelector('b').textContent;
+      toast('已加入 ' + name);
+    });
+  }
+
+  function filterPicker(q) {
+    q = (q || '').trim().toLowerCase();
+    document.querySelectorAll('.pick-group').forEach((g) => {
+      let any = false;
+      g.querySelectorAll('.chip').forEach((c) => {
+        const hit = !q || (c.dataset.search || '').indexOf(q) >= 0;
+        c.hidden = !hit;
+        if (hit) any = true;
+      });
+      g.hidden = !any;
+    });
+  }
+
+  function openPicker() {
+    $('picker').hidden = false;
+    $('picker-backdrop').hidden = false;
+    document.body.classList.add('picker-open');
+    $('picker-search').value = '';
+    filterPicker('');
+    $('picker-body').scrollTop = 0;
+  }
+
+  function closePicker() {
+    $('picker').hidden = true;
+    $('picker-backdrop').hidden = true;
+    document.body.classList.remove('picker-open');
+  }
+
+  function bindPicker() {
+    $('add-btn').addEventListener('click', openPicker);
+    $('picker-close').addEventListener('click', closePicker);
+    $('picker-backdrop').addEventListener('click', closePicker);
+    $('picker-search').addEventListener('input', (e) => filterPicker(e.target.value));
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (!$('picker').hidden) closePicker();
+      if (!$('save-sheet').hidden) closeSave();
+      if (!$('menu-sheet').hidden) closeMenu();
+      if (!$('detail-sheet').hidden) closeDetail();
+    });
+  }
+
+  /* ------------------------------ 保存特调 ------------------------------ */
+
+  let pendingRes = null;
+  let deleteArmed = false;
+  let deleteTimer = null;
+
+  function bindSave() {
+    $('save').addEventListener('click', openSave);
+    $('save-close').addEventListener('click', closeSave);
+    $('save-backdrop').addEventListener('click', closeSave);
+    $('save-confirm').addEventListener('click', saveRecipe);
+    $('save-delete').addEventListener('click', deleteRecipe);
+    $('name-ideas').addEventListener('click', (e) => {
+      const b = e.target.closest('.idea');
+      if (!b) return;
+      $('save-name').value = b.dataset.name;
+      $('save-name').focus();
+    });
+  }
+
+  function openSave() {
+    const res = E.analyze(state);
+    if (res.empty) {
+      toast('先加一点材料，再保存');
+      return;
+    }
+    pendingRes = res;
+    const editing = state.baseId ? saved.find((r) => r.id === state.baseId) : null;
+    $('save-name').value = editing ? editing.name : '';
+    $('save-delete').hidden = !editing;
+    resetDelete();
+
+    const ideas = nameIdeas(res);
+    $('name-ideas').innerHTML = ideas
+      .map((n) => `<button type="button" class="idea" data-name="${esc(n)}">${esc(n)}</button>`)
+      .join('');
+    $('save-preview').innerHTML =
+      `<b>${res.total}</b><span>${res.grade.letter}</span>` +
+      `<em>${esc(res.tags[0] ? res.tags[0].name : '—')} / ${esc(res.tags[1] ? res.tags[1].name : '—')}</em>`;
+
+    $('save-sheet').hidden = false;
+    $('save-backdrop').hidden = false;
+    document.body.classList.add('picker-open');
+    setTimeout(() => { try { $('save-name').focus(); } catch (e) { /* 忽略 */ } }, 60);
+  }
+
+  function closeSave() {
+    $('save-sheet').hidden = true;
+    $('save-backdrop').hidden = true;
+    document.body.classList.remove('picker-open');
+    resetDelete();
+  }
+
+  function saveRecipe() {
+    const res = pendingRes;
+    if (!res) return;
+    const ideas = nameIdeas(res);
+    const name = ($('save-name').value || '').trim() || ideas[0] || '无题特调';
+    const editing = state.baseId ? saved.find((r) => r.id === state.baseId) : null;
+
+    const payload = {
+      name,
+      items: state.items.map((i) => ({ id: i.id, amount: i.amount })),
+      tech: state.tech, time: state.time, ice: state.ice,
+      glass: state.glass, garnish: state.garnish,
+      dry: state.dry, onIce: state.onIce,
+      score: res.total,
+      flavor: res.tags.slice(0, 2).map((t) => t.name),
+      ts: Date.now()
+    };
+
+    let id;
+    if (editing) {
+      Object.assign(editing, payload);
+      id = editing.id;
+    } else {
+      id = 'c' + Date.now().toString(36) + Math.floor(Math.random() * 90 + 10);
+      saved.unshift(Object.assign({ id }, payload));
+    }
+
+    const ok = writeSaved();
+    state.baseId = id;
+    updatePresetLabel();
+    closeSave();
+    toast((editing ? '已更新「' : '已存入特调「') + name + '」' + (ok ? '' : '（仅本页有效）'));
+  }
+
+  function deleteRecipe() {
+    if (!deleteArmed) {
+      deleteArmed = true;
+      const b = $('save-delete');
+      b.textContent = '再点一次确认删除';
+      b.classList.add('armed');
+      clearTimeout(deleteTimer);
+      deleteTimer = setTimeout(resetDelete, 3000);
+      return;
+    }
+    saved = saved.filter((r) => r.id !== state.baseId);
+    writeSaved();
+    state.baseId = null;
+    updatePresetLabel();
+    closeSave();
+    toast('已删除');
+  }
+
+  function resetDelete() {
+    deleteArmed = false;
+    const b = $('save-delete');
+    if (!b) return;
+    b.textContent = '删除这条';
+    b.classList.remove('armed');
+    clearTimeout(deleteTimer);
+  }
+
+  function fillGlass() {
+    $('glass').innerHTML = Object.keys(D.glasses)
+      .map((k) => `<option value="${k}">${D.glasses[k].label}</option>`).join('');
+  }
+
+  function fillGarnish() {
+    $('garnish').innerHTML = Object.keys(D.garnishes)
+      .map((k) => `<option value="${k}">${D.garnishes[k].label}</option>`).join('');
+  }
+
+  function buildTechGrid() {
+    $('tech-grid').innerHTML = Object.keys(D.techs).map((k) => {
+      const t = D.techs[k];
+      return `<button class="tech" type="button" data-tech="${k}" aria-pressed="false">
+        <span class="t-icon">${ICONS[k] || ''}</span>
+        <span class="t-label">${t.label}</span>
+        <span class="t-en">${t.en}</span>
+      </button>`;
+    }).join('');
+
+    $('tech-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tech]');
+      if (!btn) return;
+      setTech(btn.dataset.tech, null);
+      update();
+      markCustom();
+    });
+  }
+
+  function buildIceSeg() {
+    $('ice-seg').innerHTML = Object.keys(D.ice).map((k) =>
+      `<button type="button" data-ice="${k}" aria-pressed="false">${D.ice[k].label}</button>`).join('');
+    $('ice-seg').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-ice]');
+      if (!btn) return;
+      state.ice = btn.dataset.ice;
+      syncIce();
+      update();
+      markCustom();
+    });
+  }
+
+  function bind() {
+    $('random').addEventListener('click', () => {
+      const p = D.presets[Math.floor(Math.random() * D.presets.length)];
+      applyPreset(p.id);
+    });
+    $('clear').addEventListener('click', () => {
+      state.items = [];
+      state.baseId = null;
+      renderItems();
+      update();
+      updatePresetLabel();
+    });
+    $('time').addEventListener('input', (e) => {
+      state.time = Number(e.target.value);
+      $('time-val').textContent = state.time + ' ' + D.techs[state.tech].unit;
+      update();
+      markCustom();
+    });
+    $('dry').addEventListener('change', (e) => {
+      state.dry = e.target.checked;
+      update();
+      markCustom();
+    });
+    $('glass').addEventListener('change', (e) => {
+      state.glass = e.target.value;
+      state.onIce = ['rocks', 'highball', 'copper', 'tiki', 'wine'].indexOf(state.glass) >= 0;
+      $('onice').checked = state.onIce;
+      update();
+      markCustom();
+    });
+    $('onice').addEventListener('change', (e) => {
+      state.onIce = e.target.checked;
+      update();
+    });
+    $('garnish').addEventListener('change', (e) => { state.garnish = e.target.value; update(); markCustom(); });
+  }
+
+  /* ------------------------------ 状态操作 ------------------------------ */
+
+  function applyPreset(id) {
+    const p = D.presets.find((x) => x.id === id);
+    if (!p) return;
+    applyStateData(p, p.id);
+  }
+
+  function applySaved(rec) {
+    if (!rec) return;
+    applyStateData(rec, rec.id);
+  }
+
+  function applyStateData(p, id) {
+    state.items = (p.items || []).map((it) =>
+      Array.isArray(it) ? { id: it[0], amount: it[1] } : { id: it.id, amount: it.amount });
+    state.tech = p.tech;
+    state.ice = p.ice;
+    state.glass = p.glass;
+    state.garnish = p.garnish;
+    state.dry = !!p.dry;
+    state.onIce = !!p.onIce;
+    state.baseId = id;
+    setTech(p.tech, p.time);
+    $('glass').value = p.glass;
+    $('garnish').value = p.garnish;
+    $('dry').checked = state.dry;
+    $('onice').checked = state.onIce;
+    updatePresetLabel();
+    syncIce();
+    renderItems();
+    update();
+  }
+
+  function setTech(id, time) {
+    state.tech = id;
+    const t = D.techs[id];
+    state.time = (time === null || time === undefined) ? t.def : time;
+    const el = $('time');
+    el.min = t.min; el.max = t.max; el.step = 1; el.value = state.time;
+    $('time-val').textContent = state.time + ' ' + t.unit;
+    $('time-label').textContent = t.label + '时长';
+    $('tech-hint').textContent = t.desc;
+    document.querySelectorAll('.tech').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.tech === id));
+    });
+    $('dry-wrap').classList.toggle('hide', id !== 'shake');
+  }
+
+  function syncIce() {
+    document.querySelectorAll('[data-ice]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.ice === state.ice));
+    });
+  }
+
+  function addItem(id) {
+    const def = D.ingredients[id];
+    if (!def) return;
+    const exist = state.items.find((i) => i.id === id);
+    if (exist) {
+      exist.amount = Math.min(maxOf(def), exist.amount + defaultAmount(def));
+    } else {
+      state.items.push({ id, amount: defaultAmount(def) });
+    }
+    renderItems();
+    update();
+    markCustom();
+  }
+
+  function markCustom() {
+    state.baseId = null;
+    updatePresetLabel();
+  }
+
+  /* ------------------------------ 材料列表 ------------------------------ */
+
+  function renderItems() {
+    const box = $('items');
+    if (!state.items.length) {
+      box.innerHTML = '<div class="empty-note">还没有材料 —— 从上面选一支经典，或者点「加入材料」自己配。</div>';
+      return;
+    }
+    box.innerHTML = '';
+    state.items.forEach((item) => {
+      const def = D.ingredients[item.id];
+      if (!def) return;
+      const row = document.createElement('div');
+      row.className = 'ing';
+      row.innerHTML = `
+        <div class="ing-name"><b>${def.name}</b><span>${def.en || ''}</span></div>
+        <input type="range" min="0" max="${maxOf(def)}" step="${stepOf(def)}" value="${item.amount}">
+        <div class="ing-amt">${fmtAmt(def, item.amount)}<i>${unitOf(def)}</i></div>
+        <button class="ing-rm" type="button" title="移除" aria-label="移除 ${def.name}">×</button>`;
+
+      const input = row.querySelector('input');
+      const amt = row.querySelector('.ing-amt');
+      input.addEventListener('input', (e) => {
+        item.amount = Number(e.target.value);
+        amt.innerHTML = `${fmtAmt(def, item.amount)}<i>${unitOf(def)}</i>`;
+        update();
+        markCustom();
+      });
+      row.querySelector('.ing-rm').addEventListener('click', () => {
+        state.items = state.items.filter((x) => x !== item);
+        renderItems();
+        update();
+        markCustom();
+      });
+      box.appendChild(row);
+    });
+  }
+
+  /* ------------------------------ 结果渲染 ------------------------------ */
+
+  function update() {
+    const res = E.analyze(state);
+    const sug = E.suggest(state, res);
+
+    const vol = state.items.reduce((s, i) => {
+      const d = D.ingredients[i.id];
+      return s + (d ? i.amount * (d.mlPerUnit || 1) : 0);
+    }, 0);
+    $('vol-hint').textContent = Math.round(vol) + ' ml 原液';
+
+    const box = $('result');
+
+    if (res.empty) {
+      box.innerHTML = `<div class="card empty-result">
+        <div class="big">先选一支酒</div>
+        <p>左侧加入材料，或者从顶部的经典配方开始。</p>
+      </div>`;
+      return;
+    }
+
+    const parts = [];
+
+    parts.push(`<section class="card score-card">
+      <div class="ring-wrap">
+        ${ringSVG(res)}
+        <div class="ring-num"><b>${res.total}</b><span>SCORE</span></div>
+      </div>
+      <div class="score-meta">
+        <div class="grade-row">
+          <span class="grade">${res.grade.letter}</span>
+          <span class="grade-tag">${res.grade.label}</span>
+        </div>
+        <p class="verdict">${verdictOf(res)}</p>
+        <span class="style-chip">${res.styleLabel} · ${D.techs[state.tech].label}</span>
+      </div>
+    </section>`);
+
+    parts.push(`<section class="card">
+      <h3>五维评分</h3>
+      <div class="dims">
+        ${DIMS.map(([label, key, w]) => {
+          const v = res.scores[key];
+          const sub = key === 'temper'
+            ? `<div class="dim-sub">手法 ${res.breakdown.tech} · <b class="${res.breakdown.dil < 80 ? 'weak' : ''}">化水 ${res.breakdown.dil}</b> · 温度 ${res.breakdown.temp} · 杯型 ${res.breakdown.glass}</div>`
+            : '';
+          return `<div class="dim">
+            <div class="dim-top"><span>${label}</span><b>${v}<i>占 ${w}%</i></b></div>
+            <div class="bar ${v < 70 ? 'low' : ''}"><i style="width:${v}%"></i></div>
+            ${sub}
+          </div>`;
+        }).join('')}
+      </div>
+    </section>`);
+
+    parts.push(`<section class="card">
+      <h3>风味指纹</h3>
+      <div class="flavor-head">${res.flavor.head}</div>
+      <div class="radar-wrap">
+        <div class="radar">${radarSVG(res.radar)}</div>
+        <p class="flavor-text">${res.flavor.text}</p>
+      </div>
+      <div class="tags">
+        ${res.tags.slice(0, 6).map((t, i) =>
+          `<span class="tag ${i === 0 ? 'hot' : ''}">${t.name}</span>`).join('')}
+      </div>
+    </section>`);
+
+    const di = res.dilution;
+    const tl = E.timeline(state, res);
+    parts.push(`<section class="card">
+      <h3>这杯酒 · 化水</h3>
+      <div class="stats">
+        <div class="stat"><b>${res.abv}%</b><span>酒精度</span></div>
+        <div class="stat"><b>${res.finalVol}<i style="font-size:10px;color:var(--dim)"> ml</i></b><span>成品体积</span></div>
+        <div class="stat"><b class="dil-val ${di.status}">${di.pct}%</b><span>化水 ${di.target[0]}–${di.target[1]}%</span></div>
+        <div class="stat"><b>${res.temp}°</b><span>出杯温度</span></div>
+      </div>
+      <div class="dil">
+        <div class="dil-head">
+          <span>出杯后 15 分钟的化水曲线</span>
+          <b class="dil-tag ${di.status}">${di.status === 'over' ? '偏水' : di.status === 'under' ? '偏干' : '达标'}</b>
+        </div>
+        ${dilutionSVG(tl)}
+        <p class="dil-hint">${timingHint(tl)}</p>
+      </div>
+    </section>`);
+
+    parts.push(`<section class="card">
+      <h3>改进建议</h3>
+      ${adviceHTML(res, sug)}
+    </section>`);
+
+    box.innerHTML = parts.join('');
+  }
+
+  function verdictOf(res) {
+    const s = res.scores;
+    if (res.caps && res.caps.length) {
+      const onlyDil = res.caps.every((c) => c.key === 'off');
+      return onlyDil
+        ? '化水偏离目标，先把第一条修掉 —— 它把这杯酒封在 92 分。'
+        : '有硬伤，先把第一条修掉 —— 它决定了这杯酒的上限。';
+    }
+    if (res.total >= 90) return '这杯的结构和平衡都立得住，可以直接出杯。';
+    const worst = DIMS.slice().sort((a, b) => s[a[1]] - s[b[1]])[0];
+    return `最弱的一环是「${worst[0]}」（${s[worst[1]]} 分），下面是具体改法。`;
+  }
+
+  function adviceHTML(res, sug) {
+    let html = '';
+
+    if (res.caps && res.caps.length && !sug.issues.length) {
+      html += `<div class="caps"><b>硬伤</b>${res.caps.map((c) => `<p>${c.reason}</p>`).join('')}</div>`;
+    }
+
+    if (sug.settled) {
+      html += `<div class="settled">没有必须改动的地方。想再往上走，可以试 <b>换一种基酒</b> 或 <b>调整 2–3 ml 的酸甜</b>，看分数怎么动。</div>`;
+      return html;
+    }
+
+    if (!sug.issues.length) {
+      const lonely = (res.caps || []).some((c) => c.key === 'lonely');
+      html += `<div class="settled">${lonely
+        ? '再加一种材料 —— 至少要有「酒 + 酸/甜」或「酒 + 气泡」的组合，它才开始像一杯鸡尾酒。'
+        : '先按顶部的经典配方打个底，再改单项材料，就能看出每一项的影响。'}</div>`;
+      return html;
+    }
+
+    html += '<div class="advice">' + sug.issues.map((it) => {
+      const g = (it.gain === undefined ? it.delta : it.gain);
+      return `
+      <div class="adv ${it.dim === '硬伤' ? 'dim-hard' : ''}">
+        <div class="adv-top"><span class="adv-dim">${it.dim}</span><h4>${it.title}</h4></div>
+        <p>${it.detail}</p>
+        <div class="adv-fix">
+          <span>${it.fixLabel}</span>
+          <b>${g > 0 ? '+' + g + ' 分' : '先修硬伤'}</b>
+        </div>
+      </div>`;
+    }).join('') + '</div>';
+
+    if (sug.projected && sug.projected.score > res.total) {
+      html += `<p class="projected">按建议调整后预计 <b>${sug.projected.score}</b> 分（${sug.projected.delta > 0 ? '+' : ''}${sug.projected.delta}）</p>`;
+    }
+    return html;
+  }
+
+  function timingHint(tl) {
+    if (!tl) return '';
+    const p = (v) => Math.round(v * 100) + '%';
+    if (!tl.onIce) return '净饮：化水已经定型，不会继续加。8 分钟内喝完最好，之后只会升温、香气变散。';
+    if (tl.status === 'over') return `出杯就已经 ${p(tl.pour)}，高于目标的 ${Math.round(tl.target[1] * 100)}% 上限 —— 这杯回不去了，下次缩短时间或换大块冰。`;
+    if (tl.status === 'never') return '按现在的冰，15 分钟内都进不了最佳区间 —— 换碎冰，或者先补一点水。';
+    if (tl.status === 'wait') return `还差一点：约 ${Math.ceil(tl.start)} 分钟后才进入最佳区间，${Math.floor(tl.end)} 分钟前喝完。`;
+    if (tl.end < 1.5) return '已经贴着上限，最好现在就喝，别等。';
+    if (tl.end >= tl.TMAX - 0.5) return '现在就合适，慢慢喝也不会散。';
+    return `现在就合适，${Math.floor(tl.end)} 分钟内喝完最好。`;
+  }
+
+  function dilutionSVG(tl) {
+    if (!tl) return '';
+    const W = 380, H = 126, pl = 30, pr = 8, pt = 10, pb = 20;
+    const T = tl.TMAX;
+    const yMax = Math.min(0.45, Math.max(0.30, tl.band[1] + 0.06, tl.pour + 0.05));
+    const X = (t) => pl + Math.min(t, T) / T * (W - pl - pr);
+    const Y = (d) => pt + (1 - Math.min(d, yMax) / yMax) * (H - pt - pb);
+
+    let s = `<svg viewBox="0 0 ${W} ${H}" class="dil-svg" role="img" aria-label="化水随时间变化">`;
+
+    [0.1, 0.2, 0.3, 0.4].forEach((g) => {
+      if (g > yMax) return;
+      s += `<line x1="${pl}" y1="${Y(g).toFixed(1)}" x2="${W - pr}" y2="${Y(g).toFixed(1)}" stroke="rgba(255,240,220,.055)"/>`;
+      s += `<text x="${pl - 6}" y="${(Y(g) + 3).toFixed(1)}" text-anchor="end" class="dil-axis">${Math.round(g * 100)}</text>`;
+    });
+
+    const y1 = Y(tl.band[1]), y2 = Y(tl.band[0]);
+    s += `<rect x="${pl}" y="${y1.toFixed(1)}" width="${W - pl - pr}" height="${Math.max(1, y2 - y1).toFixed(1)}" fill="rgba(134,180,131,.10)"/>`;
+    s += `<line x1="${pl}" y1="${y1.toFixed(1)}" x2="${W - pr}" y2="${y1.toFixed(1)}" stroke="rgba(134,180,131,.3)" stroke-dasharray="3 3"/>`;
+    s += `<line x1="${pl}" y1="${y2.toFixed(1)}" x2="${W - pr}" y2="${y2.toFixed(1)}" stroke="rgba(134,180,131,.3)" stroke-dasharray="3 3"/>`;
+
+    const pts = tl.points.map((p) => `${X(p.t).toFixed(1)},${Y(p.d).toFixed(1)}`).join(' ');
+    s += `<polyline points="${pts}" fill="none" stroke="#e0a75e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+    if (tl.onIce && tl.start !== null && tl.start > 0.4) {
+      s += `<line x1="${X(tl.start).toFixed(1)}" y1="${pt}" x2="${X(tl.start).toFixed(1)}" y2="${H - pb}" stroke="rgba(255,240,220,.2)" stroke-dasharray="2 3"/>`;
+    }
+
+    const x0 = X(0), y0 = Y(tl.points[0].d);
+    s += `<circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="3.2" fill="#f2c489" stroke="#1a1512" stroke-width="1.2"/>`;
+    s += `<text x="${(x0 + 7).toFixed(1)}" y="${(y0 - 7).toFixed(1)}" class="dil-axis">现在</text>`;
+
+    [0, 5, 10, 15].forEach((t) => {
+      s += `<text x="${X(t).toFixed(1)}" y="${H - 5}" text-anchor="middle" class="dil-axis">${t}</text>`;
+    });
+
+    return s + '</svg>';
+  }
+
+  function ringSVG(res) {
+    const r = 52, c = 2 * Math.PI * r;
+    const off = c * (1 - res.total / 100);
+    const color = TONE[res.grade.tone] || TONE.gold;
+    return `<svg class="ring" viewBox="0 0 120 120">
+      <circle class="bg" cx="60" cy="60" r="${r}"/>
+      <circle class="fg" cx="60" cy="60" r="${r}" stroke="${color}"
+        stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>
+    </svg>`;
+  }
+
+  function radarSVG(r) {
+    const size = 152, cx = 76, cy = 76, R = 52;
+    const axes = [
+      ['sweet', '甜'], ['sour', '酸'], ['bitter', '苦'],
+      ['aroma', '香气'], ['booze', '酒感'], ['body', '质地']
+    ];
+    const n = axes.length;
+    const pt = (i, radius) => {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / n;
+      return [cx + Math.cos(a) * radius, cy + Math.sin(a) * radius];
+    };
+    const poly = (f) => axes.map((_, i) => pt(i, R * f).map((v) => v.toFixed(1)).join(',')).join(' ');
+
+    let out = `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="风味雷达图">`;
+    [0.34, 0.67, 1].forEach((f) => {
+      out += `<polygon points="${poly(f)}" fill="none" stroke="rgba(255,240,220,.085)" stroke-width="1"/>`;
+    });
+    axes.forEach((_, i) => {
+      const [x, y] = pt(i, R);
+      out += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(255,240,220,.06)"/>`;
+    });
+
+    const values = axes.map(([k], i) => pt(i, Math.max(0.03, (r[k] || 0) / 100) * R));
+    out += `<polygon points="${values.map((v) => v.map((x) => x.toFixed(1)).join(',')).join(' ')}"
+      fill="rgba(215,154,84,.2)" stroke="#f2c489" stroke-width="1.4" stroke-linejoin="round"/>`;
+    values.forEach(([x, y]) => { out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.1" fill="#f2c489"/>`; });
+
+    axes.forEach(([, label], i) => {
+      const [x, y] = pt(i, R + 16);
+      out += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" class="radar-labels">${label}</text>`;
+    });
+    return out + '</svg>';
+  }
+
+  /* iOS 上如果脚本在 DOM 就绪后才执行，DOMContentLoaded 不会再触发 */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+</body>
+</html>

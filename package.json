@@ -1,0 +1,46 @@
+{
+  "name": "cocktail-lab",
+  "productName": "Cocktail Lab",
+  "version": "1.0.0",
+  "description": "Cocktail Lab - 调酒实验台",
+  "author": "Cocktail Lab",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.cocktaillab.desktop",
+    "productName": "Cocktail Lab",
+    "asar": true,
+    "compression": "normal",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "app/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/app.ico"
+    },
+    "portable": {
+      "artifactName": "CocktailLab.exe",
+      "unpackDirName": "CocktailLab"
+    }
+  }
+}
