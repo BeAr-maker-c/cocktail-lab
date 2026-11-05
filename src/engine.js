@@ -81,7 +81,7 @@
     if (!list.length) return emptyResult();
 
     let preVol = 0, alc = 0, S = 0, A = 0, B = 0, AR = 0, BD = 0;
-    let citrusMl = 0, carbMl = 0, creamyMl = 0, mintMl = 0, eggMl = 0;
+    let citrusMl = 0, carbMl = 0, creamyMl = 0, dairyMl = 0, mintMl = 0, eggMl = 0;
     let absintheMl = 0, bittersDash = 0, tomatoMl = 0, coffeeMl = 0, spiritMl = 0;
     let saltMl = 0, hotMl = 0, hasModifier = false, strongMods = 0;
     const famWeight = {};
@@ -101,6 +101,7 @@
       if (def.cat === 'acid') citrusMl += (id === 'lime' || id === 'lemon' || id === 'grapefruit') ? ml : 0;
       if (def.carbonated) carbMl += ml;
       if (def.creamy) creamyMl += ml;
+      if (def.dairy) dairyMl += ml;
       if (id === 'mint') mintMl += ml;
       if (id === 'egg_white') eggMl += ml;
       if (id === 'absinthe') absintheMl += ml;
@@ -222,8 +223,8 @@
     if (mintMl > 0 && state.tech === 'muddle') { clean -= 4; notes.push({ level: 'info', text: '薄荷轻压两三下就够，压出汁会带叶苦' }); }
     if (absintheMl > 10) { clean -= 18; notes.push({ level: 'warn', text: '苦艾用量过大，茴香会盖住其他所有风味' }); }
     if (bittersDash > 6) clean -= (bittersDash - 6) * 3;
-    if (creamyMl > 4 && Ac > 22) { clean -= 30; notes.push({ level: 'bad', text: '奶油或椰浆遇强酸会结絮，质地会变渣' }); }
-    if (tomatoMl > 0 && creamyMl > 4) { clean -= 30; notes.push({ level: 'bad', text: '番茄与奶制品同杯会絮凝' }); }
+    if (dairyMl > 4 && Ac > 22) { clean -= 30; notes.push({ level: 'bad', text: '奶油遇强酸会结絮，质地会变渣' }); }
+    if (tomatoMl > 0 && dairyMl > 4) { clean -= 30; notes.push({ level: 'bad', text: '番茄与奶制品同杯会絮凝' }); }
     if (water < 0.05 && state.tech !== 'layer') { clean -= 12; notes.push({ level: 'warn', text: '几乎没有稀释，入口会酒精冲、香气闷' }); }
     if (abv > 46) { clean -= 8; notes.push({ level: 'warn', text: '酒精度过高，口腔会被灼烧感占据' }); }
     if (carbMl > 30 && (state.tech === 'shake' || state.tech === 'stir')) { clean -= 25; notes.push({ level: 'bad', text: '气泡在摇或搅的过程中会全部跑掉' }); }
@@ -239,7 +240,7 @@
     if (list.length < 2) caps.push({ key: 'lonely', cap: 55, reason: '只有一种材料，还不构成一杯鸡尾酒' });
     if (state.tech === 'stir' && citrusMl >= 8) caps.push({ key: 'stir_citrus', cap: 66, reason: '含柑橘却用搅拌：酸和酒没有融合' });
     if (carbMl > 30 && (state.tech === 'shake' || state.tech === 'stir')) caps.push({ key: 'carb', cap: 58, reason: '气泡材料被摇没了' });
-    if (creamyMl > 4 && Ac > 22) caps.push({ key: 'curdle', cap: 52, reason: '奶制品遇酸结絮，已经是缺陷' });
+    if (dairyMl > 4 && Ac > 22) caps.push({ key: 'curdle', cap: 52, reason: '奶制品遇酸结絮，已经是缺陷' });
     if (absintheMl > 12) caps.push({ key: 'absinthe', cap: 60, reason: '苦艾过量，茴香盖住一切' });
     if (!needShake && state.tech === 'shake' && style === 'spirit') caps.push({ key: 'overshake', cap: 84, reason: '烈酒型摇匀：酒体浑浊、过度进气' });
     if (alc > 90) caps.push({ key: 'strong', cap: 66, reason: '纯酒精超过 90 ml，已经超出可饮范围' });

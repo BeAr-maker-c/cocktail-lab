@@ -151,7 +151,7 @@
     cream: {
       name: '淡奶油', en: 'Cream', cat: 'sweet', abv: 0,
       sweet: 3.0, acid: 0, bitter: 0, aroma: 2.0, body: 8.2,
-      fam: ['奶香'], tags: { 奶香: 5.0 }, creamy: true,
+      fam: ['奶香'], tags: { 奶香: 5.0 }, creamy: true, dairy: true,
       note: '只提供质地和奶香，几乎不甜'
     },
     espresso: {
@@ -306,7 +306,72 @@
       sweet: 0, acid: 0, bitter: 0, aroma: 0.2, body: 6.0,
       fam: ['质地'], tags: { 质地: 5.0 },
       note: '摇出细密泡沫，让酸型酒变得绵密、圆润'
-    }
+    },
+
+    /* ---------- 扩充：基酒 / 酸 / 甜 / 加香酒 ---------- */
+    rum_dark: {
+      name: '黑朗姆', en: 'Dark Rum', cat: 'spirit', abv: 40,
+      sweet: 3.2, acid: 0, bitter: 0.2, aroma: 7.4, body: 4.8,
+      fam: ['甘蔗'], tags: { 糖蜜: 4.0, 焦糖: 3.0, 香草: 2.0, 酯香: 1.6 },
+      note: '糖蜜与焦糖味更重，适合深色、带气泡的长饮'
+    },
+    orange_juice: {
+      name: '橙汁', en: 'Orange Juice', cat: 'acid', abv: 0,
+      sweet: 3.4, acid: 2.2, bitter: 0.3, aroma: 3.6, body: 1.8,
+      fam: ['柑橘'], tags: { 橙: 4.4, 柑橘: 2.6 }, fresh: true,
+      note: '酸度低、甜感高，主要提供果肉感和圆润度'
+    },
+    grenadine: {
+      name: '石榴糖浆', en: 'Grenadine', cat: 'sweet', abv: 0,
+      sweet: 9.2, acid: 0.8, bitter: 0, aroma: 2.0, body: 2.6,
+      fam: ['甜'], tags: { 石榴: 4.0, 莓果: 1.2 },
+      note: '甜度极高，主要用来调色和补一点红色果香'
+    },
+    peach_puree: {
+      name: '白桃泥', en: 'Peach Purée', cat: 'sweet', abv: 0,
+      sweet: 5.6, acid: 1.2, bitter: 0, aroma: 4.2, body: 3.2,
+      fam: ['桃'], tags: { 白桃: 4.6, 花香: 1.8 },
+      note: '果肉感强，和起泡酒搭配时要注意会压住气泡'
+    },
+    amaretto: {
+      name: '杏仁利口酒', en: 'Amaretto', cat: 'modifier', abv: 28,
+      sweet: 8.2, acid: 0, bitter: 0.5, aroma: 6.4, body: 3.0,
+      fam: ['坚果'], tags: { 杏仁: 5.2, 坚果: 3.0, 香草: 1.6 },
+      note: '杏仁与香草，甜度高，是教父和教母的核心'
+    },
+    maraschino: {
+      name: '黑樱桃利口酒', en: 'Maraschino', cat: 'modifier', abv: 32,
+      sweet: 6.4, acid: 0, bitter: 0.6, aroma: 7.2, body: 2.4,
+      fam: ['樱桃'], tags: { 樱桃: 5.0, 杏仁: 1.8, 花香: 1.6 },
+      note: '樱桃与杏仁，几毫升就能给老派烈酒加一层香气'
+    },
+    benedictine: {
+      name: '本笃会', en: 'Bénédictine', cat: 'modifier', abv: 40,
+      sweet: 6.8, acid: 0, bitter: 2.6, aroma: 8.4, body: 3.4,
+      fam: ['草本'], tags: { 草本: 4.0, 蜂蜜: 3.2, 香料: 2.4 },
+      note: '草本、蜂蜜与香料，用量很小但存在感很强'
+    },
+    creme_de_menthe: {
+      name: '绿薄荷利口酒', en: 'Crème de Menthe', cat: 'modifier', abv: 24,
+      sweet: 9.0, acid: 0, bitter: 0, aroma: 7.0, body: 2.2,
+      fam: ['薄荷'], tags: { 薄荷: 6.0, 清凉: 3.4 },
+      note: '薄荷与清凉感，甜得很直接，适合做餐后甜酒'
+    },
+    sherry_dry: {
+      name: '干型雪莉', en: 'Dry Sherry', cat: 'modifier', abv: 15,
+      sweet: 2.2, acid: 1.2, bitter: 1.0, aroma: 6.0, body: 2.6,
+      fam: ['坚果'], tags: { 坚果: 3.4, 咸鲜: 2.2, 氧化: 2.0 },
+      note: '坚果与咸鲜，低酒精度，能给烈酒型酒做出干爽的骨架'
+    },
+    cola: {"name":"可乐","en":"Cola","cat":"mixer","abv":0,"sweet":2.2,"acid":1.2,"bitter":0.8,"aroma":3.6,"body":0.4,"fam":["焦糖"],"tags":{"焦糖":3.4,"香草":2.2,"可乐":3},"carbonated":true,"note":"甜度高、带磷酸的干酸，只能直调"},
+    lemon_wedge: {"name":"柠檬角","en":"Lemon Wedge","cat":"acid","abv":0,"sweet":0.8,"acid":8.6,"bitter":0,"aroma":4.2,"body":0.8,"unit":"角","mlPerUnit":5,"max":4,"fam":["柑橘"],"tags":{"柠檬":4.6,"柑橘":2.6},"fresh":true,"note":"一角约 5 ml 汁，挤在杯口或补酸"},
+    mezcal: {"name":"梅斯卡尔","en":"Mezcal","cat":"spirit","abv":45,"sweet":1.2,"acid":0,"bitter":0.3,"aroma":8,"body":3.4,"fam":["烟熏"],"tags":{"烟熏":4.6,"龙舌兰":3,"泥土":2.2},"note":"龙舌兰的烟熏版，比龙舌兰更粗粝"},
+    lillet_blanc: {"name":"利莱白","en":"Lillet Blanc","cat":"modifier","abv":17,"sweet":5,"acid":0.8,"bitter":1.6,"aroma":6,"body":2.4,"fam":["蜂蜜"],"tags":{"蜂蜜":3.4,"柑橘":2.6,"花香":2},"note":"蜂蜜与柑橘，低酒精，比干味美思柔"},
+    chartreuse_green: {"name":"绿查特","en":"Green Chartreuse","cat":"modifier","abv":55,"sweet":6,"acid":0,"bitter":3,"aroma":10,"body":3,"fam":["草本"],"tags":{"草本":5,"薄荷":2.6,"蜂蜜":2.4},"note":"一百多种草本，香气极强，通常只放 15–20 ml"},
+    cassis: {"name":"黑加仑利口酒","en":"Crème de Cassis","cat":"modifier","abv":15,"sweet":8.6,"acid":1,"bitter":0.2,"aroma":5.4,"body":2.8,"fam":["莓果"],"tags":{"黑加仑":4.6,"莓果":2.6},"note":"深色莓果，甜度高，几毫升就能盖住整杯"},
+    passion_fruit: {"name":"百香果糖浆","en":"Passion Fruit Syrup","cat":"sweet","abv":0,"sweet":8,"acid":2.4,"bitter":0,"aroma":5.6,"body":2.2,"fam":["热带"],"tags":{"百香果":4.6,"热带":2.8},"note":"热带酸香，自带酸度，能省掉一部分柠檬"},
+    st_germain: {"name":"接骨木花利口酒","en":"St-Germain","cat":"modifier","abv":20,"sweet":7.6,"acid":0,"bitter":0,"aroma":6.4,"body":2.2,"fam":["花香"],"tags":{"花香":4.6,"蜜甜":2.6,"梨":1.8},"note":"花香与蜜甜，给起泡酒加一层香水感"},
+
   };
 
   /* ============================= 手法 ============================= */
@@ -447,14 +512,45 @@
       { tech: 'shake', time: 12, ice: 'crushed', glass: 'rocks', garnish: 'herb', note: '杏仁 + 陈年朗姆 + 青柠' }),
     P('espresso_martini', '浓缩咖啡马天尼', 'Espresso Martini', '甜香',
       [['vodka', 40], ['coffee_liqueur', 20], ['espresso', 30], ['syrup', 7.5]],
-      { tech: 'shake', time: 16, glass: 'coupe', note: '摇出的泡沫是香气的载体' })
+      { tech: 'shake', time: 16, glass: 'coupe', note: '摇出的泡沫是香气的载体' }),
+    P("long_island", "长岛冰茶", "Long Island Iced Tea", "长饮",
+      [["vodka",15],["gin",15],["rum_white",15],["tequila",15],["cointreau",15],["lemon",25],["syrup",15],["cola",30]],
+      {"tech":"build","time":3,"ice":"cube","glass":"highball","garnish":"peel","dry":false,"note":"五种烈酒，可乐只负责颜色"}),
+    P("cuba_libre", "自由古巴", "Cuba Libre", "长饮",
+      [["rum_white",45],["cola",120],["lime",10]],
+      {"tech":"build","time":3,"ice":"cube","glass":"highball","garnish":"peel","dry":false,"note":"青柠是灵魂，不加就只是朗姆兑可乐"}),
+    P("pina_colada", "椰林飘香", "Piña Colada", "甜香",
+      [["rum_white",50],["coconut_cream",30],["pineapple",90]],
+      {"tech":"blend","time":10,"ice":"cube","glass":"tiki","garnish":"cherry","dry":false,"note":"椰浆多一分就腻，冰要打得够细"}),
+    P("gin_fizz", "金菲士", "Gin Fizz", "长饮",
+      [["gin",45],["lemon",20],["syrup",15],["soda",60]],
+      {"tech":"build","time":3,"ice":"cube","glass":"highball","garnish":"none","dry":false,"note":"加蛋清就是银菲士，泡沫更绵密"}),
+    P("martinez", "马丁内斯", "Martinez", "烈酒型",
+      [["gin",45],["vermouth_sweet",30],["maraschino",10],["orange_bitters",2]],
+      {"tech":"stir","time":30,"ice":"cube","glass":"coupe","garnish":"cherry","dry":false,"note":"马天尼的前身，比它甜、比曼哈顿轻"}),
+    P("godfather", "教父", "Godfather", "烈酒型",
+      [["scotch",50],["amaretto",20]],
+      {"tech":"stir","time":25,"ice":"cube","glass":"rocks","garnish":"peel","dry":false,"note":"只有两样材料，基酒的选择决定一切"})
   ];
 
   /* 出杯后杯里是否留冰：留冰的酒会继续化水，需要单独算饮用窗口 */
   const ON_ICE = [
-    'whiskey_sour', 'penicillin', 'negroni', 'old_fashioned', 'boulevardier',
-    'mint_julep', 'gin_tonic', 'mojito', 'moscow_mule', 'bloody_mary',
-    'aperol_spritz', 'paloma', 'mai_tai'
+    'whiskey_sour',
+    'penicillin',
+    'negroni',
+    'old_fashioned',
+    'boulevardier',
+    'mint_julep',
+    'gin_tonic',
+    'mojito',
+    'moscow_mule',
+    'bloody_mary',
+    'aperol_spritz',
+    'paloma',
+    'mai_tai',
+    'long_island',
+    'cuba_libre',
+    'godfather'
   ];
   PRESETS.forEach((p) => { p.onIce = ON_ICE.indexOf(p.id) >= 0; });
 
@@ -483,7 +579,13 @@
     aperol_spritz: "阿佩罗气泡是威尼斯 spritz 传统的现代版本：当地人把白葡萄酒兑苏打水，后来阿佩罗公司推广了 3:2:1 的配方。三份阿佩罗、两份普罗塞克、一份苏打水，杯中加满冰，最后放一片橙子。阿佩罗的苦橙和大黄带来微苦和橙香，普罗塞克提供酸度和气泡，苏打把它稀释到可以大口喝。酒精度只有 8% 左右，是典型的餐前酒，配橄榄、坚果和小食都合适。它的颜色是明亮的橙红，在露台上看一眼就觉得是夏天。",
     paloma: "帕洛玛是墨西哥最日常的龙舌兰喝法，1950 年代已经出现，但一直活在国际视野之外。配方是龙舌兰、西柚汁（或西柚汽水）、青柠汁和苏打水，杯口做盐边。做法是杯中加冰直接兑，最后放一片西柚。西柚的苦和酸把龙舌兰的泥土味收住，盐边让果香更明显，气泡负责清爽。它比玛格丽特更松弛，酒精度低、可以慢慢喝，是墨西哥人真正会点的国民鸡尾酒。如果你喜欢西柚的苦，它大概率比玛格丽特更合口味。",
     mai_tai: "迈泰是 1944 年奥克兰 Trader Vic's 的 Victor Bergeron 创作的，据说是给两位大溪地朋友调的，他们尝了一口说 Maita'i——大溪地语的好极了，名字就这么定下来了。配方是陈年朗姆、橙皮利口酒、杏仁糖浆和青柠汁，做法是加冰摇匀，滤入装有碎冰的古典杯，用薄荷和青柠装饰。陈年朗姆的香草和酯香打底，杏仁糖浆带来明显的坚果甜，青柠把甜度拉住。它是热带风格的代表，也是最容易做甜的一杯——杏仁糖浆多 5 毫升，整杯就腻了。这杯酒问世后，朗姆在奥克兰的进口量一度明显上涨。",
-    espresso_martini: "浓缩咖啡马天尼是 1983 年伦敦的 Dick Bradsell 做的，据说一位年轻模特走进酒吧说要把他叫醒、然后再把他灌醉，他就用伏特加、咖啡利口酒和现萃浓缩咖啡调了这杯。配方是伏特加、咖啡利口酒、浓缩咖啡和一点糖浆，做法是加冰用力摇——摇出那层咖啡泡沫是关键。泡沫不只是好看，它承载了大部分香气，所以摇的时间要够、咖啡要新鲜。风味是烘焙的苦、咖啡的酸和糖的甜，酒体比看起来厚。它现在几乎是每家酒吧的必备，也是甜香型里少数不靠奶油和果汁的一杯。"
+    espresso_martini: "浓缩咖啡马天尼是 1983 年伦敦的 Dick Bradsell 做的，据说一位年轻模特走进酒吧说要把他叫醒、然后再把他灌醉，他就用伏特加、咖啡利口酒和现萃浓缩咖啡调了这杯。配方是伏特加、咖啡利口酒、浓缩咖啡和一点糖浆，做法是加冰用力摇——摇出那层咖啡泡沫是关键。泡沫不只是好看，它承载了大部分香气，所以摇的时间要够、咖啡要新鲜。风味是烘焙的苦、咖啡的酸和糖的甜，酒体比看起来厚。它现在几乎是每家酒吧的必备，也是甜香型里少数不靠奶油和果汁的一杯。",
+    long_island: "长岛冰茶诞生于 1970 年代的纽约长岛，最流行的说法是 Oak Beach Inn 的调酒师 Robert Butt 为了参加一场「用五种酒调一杯」的比赛而做的。配方是伏特加、金酒、白朗姆、龙舌兰和君度各 15 毫升，加柠檬汁、糖浆，最后用少量可乐补色。做法是加冰摇匀后滤入装满冰的高球杯，再补可乐，用柠檬皮装饰。它喝起来几乎像冰红茶，柑橘和糖把五种烈酒的酒精感完全盖住，这也是它最危险的地方。它被列为 IBA 经典，但各家比例差异很大，有的会再补一点苏打。",
+    cuba_libre: "自由古巴出现在 1900 年前后的哈瓦那，当时古巴刚从西班牙独立，可口可乐也刚进入古巴，于是有人把朗姆、可乐和青柠混在一起，用「自由古巴」这个口号给酒命名。配方是白朗姆、可乐和青柠汁，做法是杯中加冰，先倒朗姆和青柠，再补可乐，轻轻搅一下。青柠是这杯酒的关键：没有它，只是朗姆兑可乐；有了它，酸度把可乐的甜切开，朗姆的甘蔗味才浮得出来。风味是焦糖、香草、青柠和气泡，酒精度不高，是热带地区最日常的喝法。它和威士忌可乐常被当成同一种东西，但青柠的有无决定了它是不是一杯鸡尾酒。",
+    pina_colada: "椰林飘香来自 1950 年代的波多黎各，圣胡安 Caribe Hilton 的调酒师 Ramón Portas Mingot 在 1954 年做出了最早的版本，1978 年它被定为波多黎各的官方饮品。配方是白朗姆、椰浆和菠萝汁，做法是加碎冰一起打成冰沙，倒入提基杯或高球杯，用菠萝角和樱桃装饰。椰浆提供厚度和奶香，菠萝汁提供酸度和热带果香，朗姆在中间做支撑，整体甜而厚。它是最容易做甜的一杯：椰浆多一点就腻，菠萝汁不新鲜就发苦，冰打得不够细就会分层。喜欢清爽版的人会把椰浆减半、补一点青柠汁。",
+    gin_fizz: "金菲士是 19 世纪末美国酒吧里的「菲士」家族成员，做法是在酸酒的基础上补苏打水，让口感变轻。配方是金酒、柠檬汁、糖浆和苏打水，做法是先把前三种加冰摇匀，滤入高球杯，再沿杯壁补满苏打，一般不装饰或只放一片柠檬。风味是柠檬的酸、糖的圆润和金酒的杜松子，气泡把香气顶上来，喝起来非常轻。如果在摇的时候加一个蛋清，它就成了银菲士（Silver Fizz），泡沫更绵密；加蛋黄则叫金菲士（Golden Fizz）。它考验的是气泡：苏打不够冰、倒得太猛，整杯就会泄气。",
+    martinez: "马丁内斯被认为是马天尼的前身，1880 年代出现在加州，最初用老汤姆金酒、甜味美思和黑樱桃利口酒，再加一点苦精。配方是金酒、甜味美思、黑樱桃利口酒和橙味苦精，做法是加冰搅拌，滤入碟形杯，用酒渍樱桃装饰。甜味美思给草本和焦糖，黑樱桃利口酒给一层樱桃与杏仁的香气，苦精把尾段收紧，整体比马天尼甜、比曼哈顿轻。它是理解「加香酒比例」的最好样本：味美思多一点就偏甜，金酒多一点就回到马天尼的方向。现代版本常用伦敦干金酒，但老汤姆金酒的甜味其实更接近原始配方。",
+    godfather: "教父是苏格兰威士忌和杏仁利口酒的组合，比例常见 2.5:1 到 1:1，1970 年代因为同名电影流行开来，但配方本身更早。配方是苏格兰威士忌和杏仁利口酒，做法是加冰搅拌后滤入古典杯，或者直接在杯中加冰兑，不加装饰或放一片橙皮。杏仁利口酒带来杏仁、香草和明显的甜，威士忌提供烟熏和谷物感，两者叠在一起是「甜而有骨架」的味道。它是最简单的餐后酒之一，材料只有两样，所以基酒的选择很关键：调和的苏格兰更顺，单一麦芽更有性格。如果换成伏特加，就是教母（Godmother）；换成波本，则更甜、更接近美国口味。"
   };
 
   const DATA = {

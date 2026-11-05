@@ -458,7 +458,8 @@
         const d = D.ingredients[id];
         const key = (d.name + ' ' + (d.en || '')).toLowerCase();
         html += `<button class="chip" type="button" data-id="${id}" data-search="${key}">
-          <b>${d.name}</b><i>+${defaultAmount(d)}${unitOf(d)}</i>
+          <span class="chip-top"><b>${d.name}</b><i>+${defaultAmount(d)}${unitOf(d)}</i></span>
+          <em>${d.note || ''}</em>
         </button>`;
       });
       html += '</div></section>';

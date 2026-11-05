@@ -41,6 +41,16 @@
     "portable": {
       "artifactName": "CocktailLab.exe",
       "unpackDirName": "CocktailLab"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "allowElevation": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Cocktail Lab",
+      "runAfterFinish": true
     }
   }
 }

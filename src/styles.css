@@ -661,3 +661,12 @@ body.picker-open .toast { top: 16px; bottom: auto; }
   .radar-wrap { flex-direction: column; align-items: stretch; }
   .radar { align-self: center; }
 }
+
+
+/* 材料面板：名称 + 特点两行 */
+.chip { flex-direction: column; align-items: flex-start; gap: 3px; }
+.chip-top { display: flex; align-items: baseline; gap: 7px; width: 100%; }
+.chip em {
+  font-style: normal; font-size: 10.5px; color: var(--dim); line-height: 1.4;
+  max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
