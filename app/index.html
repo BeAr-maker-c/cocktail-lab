@@ -679,6 +679,45 @@ body.picker-open .toast { top: 16px; bottom: auto; }
   max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
+
+/* 按份加减 */
+.ing-qty { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.qty-btn {
+  width: 28px; height: 28px; padding: 0; flex: 0 0 auto;
+  border: 1px solid var(--line-2); border-radius: 8px;
+  background: var(--panel-2); color: var(--ink);
+  font-size: 15px; line-height: 1;
+}
+.qty-btn:hover { border-color: var(--amber); color: var(--amber-hi); }
+.ing-amt { min-width: 64px; text-align: right; }
+.ing-amt em { display: block; font-style: normal; font-size: 10px; color: var(--dim); }
+
+/* 结果区的提示（notes）：装饰、薄荷、苦艾、气泡等 */
+.notes { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.note {
+  margin: 0; padding: 7px 10px; border-radius: 8px;
+  font-size: 12.5px; line-height: 1.6; color: var(--muted);
+  background: var(--panel-2); border: 1px solid var(--line);
+}
+.note-good { border-color: rgba(224, 167, 94, .45); color: var(--amber-hi); }
+.note-warn { border-color: rgba(208, 138, 90, .45); color: #d08a5a; }
+.note-bad { border-color: rgba(221, 122, 109, .45); color: #dd7a6d; }
+.note-info { color: var(--dim); }
+
+
+/* 配方检索 */
+.menu-search-row { padding: 10px 14px 4px; }
+.menu-search-row input {
+  width: 100%; box-sizing: border-box;
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 9px; padding: 9px 12px; font-size: 14px; color: var(--ink); outline: none;
+}
+.menu-search-row input:focus { border-color: var(--amber); }
+.menu-search-row input::placeholder { color: var(--dim); }
+.mi-main mark { background: rgba(224, 167, 94, .22); color: var(--amber-hi); border-radius: 3px; padding: 0 1px; }
+.menu-empty-strong { color: var(--ink); font-size: 13.5px; padding-top: 22px; }
+.menu-hint { font-size: 12px; color: var(--dim); line-height: 1.8; padding: 2px 4px 10px; }
+
 </style>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0e0c0b">
@@ -822,6 +861,9 @@ body.picker-open .toast { top: 16px; bottom: auto; }
     <h4 class="sheet-title">配方</h4>
     <button class="picker-close" id="menu-close" type="button">关闭</button>
   </div>
+  <div class="menu-search-row">
+    <input id="menu-search" type="search" placeholder="搜酒名、原料或风味，例如 青柠 / 烟熏 / 咖啡" autocomplete="off" spellcheck="false" autocorrect="off">
+  </div>
   <div class="menu-body" id="menu-body"></div>
 </div>
 
@@ -936,24 +978,28 @@ body.picker-open .toast { top: 16px; bottom: auto; }
       name: '西柚汁', en: 'Grapefruit Juice', cat: 'acid', abv: 0,
       sweet: 2.8, acid: 3.4, bitter: 1.6, aroma: 4.0, body: 1.4,
       fam: ['柑橘', '苦'], tags: { 西柚: 5.0, 苦: 1.8 }, fresh: true,
+      max: 180,
       note: '酸里带一点柚皮的苦，适合配龙舌兰'
     },
     cranberry: {
       name: '蔓越莓汁', en: 'Cranberry Juice', cat: 'acid', abv: 0,
       sweet: 4.0, acid: 5.0, bitter: 0.4, aroma: 3.0, body: 1.6,
       fam: ['莓果'], tags: { 莓果: 5.0 },
+      max: 180,
       note: '红色果香，酸中带涩，用量大了会发干'
     },
     tomato: {
       name: '番茄汁', en: 'Tomato Juice', cat: 'acid', abv: 0,
       sweet: 2.6, acid: 3.0, bitter: 0, aroma: 4.4, body: 2.8,
       fam: ['鲜味'], tags: { 番茄: 5.0, 鲜味: 4.0 },
+      max: 180,
       note: '谷氨酸带来的鲜味，是咸鲜型鸡尾酒的基底'
     },
     pineapple: {
       name: '菠萝汁', en: 'Pineapple Juice', cat: 'acid', abv: 0,
       sweet: 5.0, acid: 4.0, bitter: 0, aroma: 4.2, body: 1.8,
       fam: ['热带'], tags: { 热带: 5.0, 菠萝: 4.0 },
+      max: 180,
       note: '甜酸都强，泡沫多，热带风格的骨架'
     },
 
@@ -1024,12 +1070,14 @@ body.picker-open .toast { top: 16px; bottom: auto; }
       name: '金巴利', en: 'Campari', cat: 'modifier', abv: 20.5,
       sweet: 6.2, acid: 0.4, bitter: 8.0, aroma: 7.0, body: 2.8,
       fam: ['苦'], tags: { 苦橙: 4.0, 大黄: 3.0, 龙胆: 4.0 },
+      max: 60,
       note: '苦橙、大黄与龙胆，苦得很直接，甜度也不低'
     },
     aperol: {
       name: '阿佩罗', en: 'Aperol', cat: 'modifier', abv: 11,
       sweet: 7.2, acid: 0.6, bitter: 5.4, aroma: 6.0, body: 1.8,
       fam: ['苦', '柑橘'], tags: { 苦橙: 4.2, 大黄: 3.0 },
+      max: 90,
       note: '比金巴利轻、甜，微苦带橙香'
     },
     amaro: {
@@ -1159,6 +1207,7 @@ body.picker-open .toast { top: 16px; bottom: auto; }
       name: '橙汁', en: 'Orange Juice', cat: 'acid', abv: 0,
       sweet: 3.4, acid: 2.2, bitter: 0.3, aroma: 3.6, body: 1.8,
       fam: ['柑橘'], tags: { 橙: 4.4, 柑橘: 2.6 }, fresh: true,
+      max: 180,
       note: '酸度低、甜感高，主要提供果肉感和圆润度'
     },
     grenadine: {
@@ -1204,7 +1253,6 @@ body.picker-open .toast { top: 16px; bottom: auto; }
       note: '坚果与咸鲜，低酒精度，能给烈酒型酒做出干爽的骨架'
     },
     cola: {"name":"可乐","en":"Cola","cat":"mixer","abv":0,"sweet":2.2,"acid":1.2,"bitter":0.8,"aroma":3.6,"body":0.4,"fam":["焦糖"],"tags":{"焦糖":3.4,"香草":2.2,"可乐":3},"carbonated":true,"note":"甜度高、带磷酸的干酸，只能直调"},
-    lemon_wedge: {"name":"柠檬角","en":"Lemon Wedge","cat":"acid","abv":0,"sweet":0.8,"acid":8.6,"bitter":0,"aroma":4.2,"body":0.8,"unit":"角","mlPerUnit":5,"max":4,"fam":["柑橘"],"tags":{"柠檬":4.6,"柑橘":2.6},"fresh":true,"note":"一角约 5 ml 汁，挤在杯口或补酸"},
     mezcal: {"name":"梅斯卡尔","en":"Mezcal","cat":"spirit","abv":45,"sweet":1.2,"acid":0,"bitter":0.3,"aroma":8,"body":3.4,"fam":["烟熏"],"tags":{"烟熏":4.6,"龙舌兰":3,"泥土":2.2},"note":"龙舌兰的烟熏版，比龙舌兰更粗粝"},
     lillet_blanc: {"name":"利莱白","en":"Lillet Blanc","cat":"modifier","abv":17,"sweet":5,"acid":0.8,"bitter":1.6,"aroma":6,"body":2.4,"fam":["蜂蜜"],"tags":{"蜂蜜":3.4,"柑橘":2.6,"花香":2},"note":"蜂蜜与柑橘，低酒精，比干味美思柔"},
     chartreuse_green: {"name":"绿查特","en":"Green Chartreuse","cat":"modifier","abv":55,"sweet":6,"acid":0,"bitter":3,"aroma":10,"body":3,"fam":["草本"],"tags":{"草本":5,"薄荷":2.6,"蜂蜜":2.4},"note":"一百多种草本，香气极强，通常只放 15–20 ml"},
@@ -1271,7 +1319,16 @@ body.picker-open .toast { top: 16px; bottom: auto; }
     herb: { label: '香草（薄荷）', aroma: 2.2, note: '拍打后插杯，闻香更凉' },
     olive: { label: '橄榄', aroma: 0.6, note: '咸鲜，压住酒的锐角' },
     cherry: { label: '酒渍樱桃', aroma: 0.5, note: '甜香点缀' },
-    salt: { label: '盐边', aroma: 0.3, note: '咸味提果香、压苦' }
+    salt: { label: '盐边', aroma: 0.3, note: '咸味提果香、压苦' },
+    chili: { label: '辣椒', aroma: 1.2, note: '一小片辣椒，辣味停在舌尖' },
+    lime_wedge: { label: '青柠角', aroma: 1.4, note: '挤在杯口，酸香最直接' },
+    orange_slice: { label: '橙片', aroma: 1.0, note: '橙皮油与果肉，苦甜型的标配' },
+    cucumber: { label: '黄瓜片', aroma: 1.8, note: '清香，让长饮更凉' },
+    celery: { label: '芹菜', aroma: 0.8, note: '咸鲜与纤维感，血腥玛丽的骨架' },
+    coffee_bean: { label: '咖啡豆', aroma: 2.0, note: '三颗就够，闻香先于喝' },
+    cocoa: { label: '可可粉', aroma: 1.2, note: '撒在泡沫上，苦香收尾' },
+    cinnamon: { label: '肉桂棒', aroma: 1.6, note: '一圈肉桂香，配热带与甜香' },
+    bitters_dot: { label: '苦精点', aroma: 1.8, note: '点在泡沫上，苦香开场' }
   };
 
   /* ============================= 经典配方 ============================= */
@@ -1516,13 +1573,70 @@ body.picker-open .toast { top: 16px; bottom: auto; }
   }
 
   /* ---------------------------- 主计算 ---------------------------- */
+  /* 装饰契合度：0–100，装饰和这杯酒的风味越贴合越高（同源优先） */
+  function garnishFit(g, style, c) {
+    let fit = 60;
+    const citrus = c.citrusMl >= 8;
+    const minty = c.mintMl > 0;
+    const bitter = c.bitterModMl >= 15;
+    const egg = c.eggMl > 0;
+    if (g === 'peel') {
+      if (citrus) fit += 30; else if (bitter) fit += 28;
+      else if (style === 'spirit') fit += 20; else if (style === 'highball') fit += 15;
+      if (style === 'dessert') fit -= 15;
+    } else if (g === 'lime_wedge') {
+      if (citrus) fit += 32; else if (style === 'highball') fit += 15; else fit -= 10;
+      if (style === 'dessert') fit -= 20;
+    } else if (g === 'orange_slice') {
+      if (bitter) fit += 26; else if (style === 'highball') fit += 18; else fit += 5;
+      if (style === 'dessert') fit -= 15;
+    } else if (g === 'salt') {
+      if (c.agave || c.tomatoMl > 0) fit += 30;
+      else if (style === 'highball') fit += 15; else if (style === 'sour') fit += 5;
+      if (style === 'dessert') fit -= 20;
+    } else if (g === 'olive') {
+      if (style === 'spirit' && !citrus && !bitter && !c.dark) fit += 30;
+      else if (style === 'spirit' && !bitter && !c.dark) fit += 5;
+      if (style === 'dessert' || style === 'sour') fit -= 25;
+    } else if (g === 'cherry') {
+      if (c.dark && !bitter) fit += 25; else if (c.dark) fit += 8;
+      else if (style === 'dessert') fit += 22;
+      else if (style === 'sour') fit -= 8; else fit -= 5;
+    } else if (g === 'herb') {
+      if (minty || style === 'highball') fit += 25; else if (style === 'sour') fit += 8;
+    } else if (g === 'cucumber') {
+      if (style === 'highball') fit += 24; else if (style === 'spirit') fit -= 15; else fit += 6;
+      if (style === 'dessert') fit -= 15;
+    } else if (g === 'celery') {
+      if (c.tomatoMl > 0) fit += 32; else if (style === 'savory') fit += 20; else fit -= 20;
+    } else if (g === 'coffee_bean') {
+      if (c.coffeeMl > 0 || style === 'dessert') fit += 30; else if (style === 'spirit') fit -= 10;
+    } else if (g === 'cocoa') {
+      if (style === 'dessert') fit += 26; else fit -= 15;
+    } else if (g === 'cinnamon') {
+      if (c.tropical) fit += 22; else if (style === 'dessert') fit += 20;
+      else if (style === 'highball') fit += 16; else if (style === 'spirit') fit += 6;
+      if (style === 'savory') fit -= 10;
+    } else if (g === 'bitters_dot') {
+      if (egg) fit += 26; else if (style === 'sour') fit += 14; else fit += 4;
+    } else if (g === 'chili') {
+      if (c.tomatoMl > 0) fit += 35; else if (c.hotMl > 0) fit += 20;
+      else if (style === 'spirit') fit -= 10;
+      if (style === 'dessert') fit -= 25;
+    } else if (style === 'spirit') {
+      fit -= 8;
+    }
+    return clamp(fit);
+  }
+
   function analyze(state, opts) {
     opts = opts || {};
     const list = expand(state);
     if (!list.length) return emptyResult();
 
     let preVol = 0, alc = 0, S = 0, A = 0, B = 0, AR = 0, BD = 0;
-    let citrusMl = 0, carbMl = 0, creamyMl = 0, dairyMl = 0, mintMl = 0, eggMl = 0;
+    let citrusMl = 0, carbMl = 0, creamyMl = 0, dairyMl = 0, mintMl = 0, eggMl = 0, bitterModMl = 0;
+    let darkMl = 0, tropicalMl = 0, agaveMl = 0;
     let absintheMl = 0, bittersDash = 0, tomatoMl = 0, coffeeMl = 0, spiritMl = 0;
     let saltMl = 0, hotMl = 0, hasModifier = false, strongMods = 0;
     const famWeight = {};
@@ -1545,6 +1659,11 @@ body.picker-open .toast { top: 16px; bottom: auto; }
       if (def.dairy) dairyMl += ml;
       if (id === 'mint') mintMl += ml;
       if (id === 'egg_white') eggMl += ml;
+      if (def.cat === 'modifier' && def.bitter >= 4) bitterModMl += ml;
+      if (id === 'vermouth_sweet' || id === 'rye' || id === 'bourbon' || id === 'scotch' ||
+        id === 'scotch_peat' || id === 'cognac' || id === 'rum_aged' || id === 'rum_dark') darkMl += ml;
+      if (id === 'orgeat' || id === 'pineapple') tropicalMl += ml;
+      if (id === 'tequila' || id === 'mezcal') agaveMl += ml;
       if (id === 'absinthe') absintheMl += ml;
       if (id === 'tomato') tomatoMl += ml;
       if (id === 'espresso' || id === 'coffee_liqueur') coffeeMl += ml;
@@ -1616,9 +1735,9 @@ body.picker-open .toast { top: 16px; bottom: auto; }
     let structure = 0;
     structure += alc > 8 ? 40 : 22;
     structure += (hasModifier || (Ac > 6 && Sc > 40)) ? 20 : 6;
-    const hasFinish = bittersDash > 0 || absintheMl > 0 ||
-      ['peel', 'herb', 'olive', 'cherry'].indexOf(state.garnish) >= 0;
-    structure += hasFinish ? 15 : 5;
+    const gFit = garnishFit(state.garnish, style, { citrusMl, mintMl, tomatoMl, hotMl, eggMl, coffeeMl, bitterModMl, dark: darkMl > 0, tropical: tropicalMl > 0, agave: agaveMl > 0 });
+    const hasFinish = bittersDash > 0 || absintheMl > 0 || gFit >= 75;
+    structure += Math.round(gFit * 0.15);
 
     const fams = Object.keys(famWeight).filter((f) => famWeight[f] / preVol >= 0.07);
     const famScore = fams.length === 1 ? 14 : fams.length <= 4 ? 25 : fams.length === 5 ? 18 : 10;
@@ -1659,11 +1778,16 @@ body.picker-open .toast { top: 16px; bottom: auto; }
 
     /* ---------------- 5. 干净度 ---------------- */
     const notes = [];
+    if (state.garnish && state.garnish !== 'none') {
+      if (gFit < 55) notes.push({ level: 'warn', text: '装饰和这杯酒的风味不太搭，考虑换一个' });
+      else if (gFit >= 85) notes.push({ level: 'good', text: '装饰和酒体很搭，闻香先到位（装饰 ' + Math.round(gFit) + '）' });
+      else notes.push({ level: 'info', text: '装饰中规中矩（装饰 ' + Math.round(gFit) + '），可以换更贴合这杯的' });
+    }
     let clean = 100;
     if (mintMl > 0 && state.tech === 'shake') { clean -= 8; notes.push({ level: 'warn', text: '薄荷入摇壶会碎成渣，建议拍打后最后放入' }); }
     if (mintMl > 0 && state.tech === 'muddle') { clean -= 4; notes.push({ level: 'info', text: '薄荷轻压两三下就够，压出汁会带叶苦' }); }
     if (absintheMl > 10) { clean -= 18; notes.push({ level: 'warn', text: '苦艾用量过大，茴香会盖住其他所有风味' }); }
-    if (bittersDash > 6) clean -= (bittersDash - 6) * 3;
+    if (bittersDash > 6) { clean -= (bittersDash - 6) * 3; notes.push({ level: 'warn', text: '苦精超过 6 dash，尾段会发苦发干' }); }
     if (dairyMl > 4 && Ac > 22) { clean -= 30; notes.push({ level: 'bad', text: '奶油遇强酸会结絮，质地会变渣' }); }
     if (tomatoMl > 0 && dairyMl > 4) { clean -= 30; notes.push({ level: 'bad', text: '番茄与奶制品同杯会絮凝' }); }
     if (water < 0.05 && state.tech !== 'layer') { clean -= 12; notes.push({ level: 'warn', text: '几乎没有稀释，入口会酒精冲、香气闷' }); }
@@ -1676,6 +1800,8 @@ body.picker-open .toast { top: 16px; bottom: auto; }
 
     /* ---------------- 总分 + 一票否决 ---------------- */
     let total = 0.30 * balance + 0.25 * structure + 0.20 * temper + 0.15 * texture + 0.10 * clean;
+    /* 装饰影响呈现：契合得高加一点，不搭则扣一点，最多 ±3 分 */
+    total += Math.max(-3, Math.min(3, (gFit - 65) / 35 * 3));
 
     const caps = [];
     if (list.length < 2) caps.push({ key: 'lonely', cap: 55, reason: '只有一种材料，还不构成一杯鸡尾酒' });
@@ -1735,6 +1861,7 @@ body.picker-open .toast { top: 16px; bottom: auto; }
         balance: Math.round(balance), structure: Math.round(structure),
         temper: Math.round(temper), texture: Math.round(texture), clean: Math.round(clean)
       },
+      garnishFit: Math.round(gFit),
       radar,
       abv: round1(abv), abvPre: round1(preVol ? alc / preVol * 100 : 0),
       preVol: Math.round(preVol), finalVol: Math.round(finalVol),
@@ -1989,20 +2116,63 @@ body.picker-open .toast { top: 16px; bottom: auto; }
       }
     }
 
-    /* 干净度 */
-    if (res.scores.clean < 82 && !capKeys.has('carb') && !capKeys.has('curdle') && !capKeys.has('absinthe')) {
-      const first = (res.notes || [])[0];
+    /* 干净度：低于 82 分时置顶一条建议（有硬伤卡时以硬伤为准，避免重复） */
+    if (res.scores.clean < 82 && !caps.length) {
+      const warn = (res.notes || [])
+        .filter((n) => n.level === 'bad' || n.level === 'warn')
+        .sort((a, b) => (a.level === 'bad' ? 0 : 1) - (b.level === 'bad' ? 0 : 1));
+      const first = warn[0];
       if (first) {
-        const key = 'clean_' + first.text.slice(0, 6);
-        push(key, '干净度', first.text.split('；')[0],
-          '干净度一票否决，优先级高于任何比例调整。',
-          '按提示修正', (s) => {
-            if ((s.items || []).some((i) => i.id === 'mint') && (s.tech === 'muddle' || s.tech === 'shake')) { s.tech = 'build'; s.time = 2; }
-            if (amountOf(s, 'absinthe') > 10) setAmount(s, 'absinthe', 5);
-            if (res.metrics.acid > 22) ['cream', 'coconut_cream'].forEach((id) => setAmount(s, id, 0));
-            if (TECHS[s.tech] && (s.tech === 'shake' || s.tech === 'stir') &&
-              (s.items || []).some((i) => ING[i.id] && ING[i.id].carbonated)) { s.tech = 'build'; s.time = 3; }
-          });
+        const t = first.text;
+        let label = t.split('，')[0];
+        let fixLabel = '按提示修正';
+        let apply = null;
+
+        if (t.indexOf('薄荷') >= 0) {
+          label = '摇壶里有薄荷';
+          fixLabel = '改成直调';
+          apply = (s) => { s.tech = 'build'; s.time = 2; };
+        } else if (t.indexOf('苦艾') >= 0) {
+          label = '苦艾过量';
+          fixLabel = '苦艾降到 5 ml';
+          apply = (s) => setAmount(s, 'absinthe', 5);
+        } else if (t.indexOf('气泡') >= 0) {
+          label = '气泡被摇没了';
+          fixLabel = '改成直调';
+          apply = (s) => { s.tech = 'build'; s.time = 3; };
+        } else if (t.indexOf('番茄') >= 0) {
+          label = '奶与番茄同杯';
+          fixLabel = '去掉奶制品';
+          apply = (s) => ['cream', 'coconut_cream'].forEach((id) => setAmount(s, id, 0));
+        } else if (t.indexOf('奶') >= 0) {
+          label = '奶油遇酸结絮';
+          fixLabel = '去掉奶制品';
+          apply = (s) => ['cream', 'coconut_cream'].forEach((id) => setAmount(s, id, 0));
+        } else if (t.indexOf('苦精') >= 0) {
+          label = '苦精加太多';
+          fixLabel = '苦精减到 2 dash';
+          apply = (s) => setAmount(s, 'angostura', 2);
+        } else if (t.indexOf('蛋清') >= 0) {
+          label = '蛋清没干摇';
+          fixLabel = '打开干摇';
+          apply = (s) => { s.dry = true; };
+        } else if (t.indexOf('强香') >= 0) {
+          label = '强香材料太多';
+          fixLabel = '最香的一味减半';
+          apply = (s) => {
+            const strong = (s.items || [])
+              .filter((i) => ING[i.id] && ING[i.id].cat === 'modifier' && ING[i.id].aroma >= 8)
+              .sort((a, b) => b.amount - a.amount)[0];
+            if (strong) setAmount(s, strong.id, Math.max(5, Math.round(strong.amount / 2)));
+          };
+        } else if (t.indexOf('浑浊') >= 0) {
+          label = '烈酒型摇匀了';
+          fixLabel = '改成搅拌';
+          apply = (s) => { s.tech = 'stir'; s.time = 25; };
+        }
+
+        push('clean_' + label, '干净度', label,
+          '干净度一票否决，优先级高于任何比例调整。', fixLabel, apply || (() => {}));
       }
     }
 
@@ -2177,6 +2347,7 @@ body.picker-open .toast { top: 16px; bottom: auto; }
   let sortBy = 'time';        // time | score
   let spiritFilter = 'all';   // 'all' | 基酒 id | ''（无酒精）
   let pendingDelete = null;
+  let menuQuery = '';
   let pendingTimer = null;
 
   function savedMeta(rec) {
@@ -2237,6 +2408,7 @@ body.picker-open .toast { top: 16px; bottom: auto; }
   function renderMenu() {
     const body = $('menu-body');
     if (!body) return;
+    if (menuQuery.trim()) { renderSearchResults(body); return; }
     const list = savedSorted();
     let html = '';
 
@@ -2291,8 +2463,141 @@ body.picker-open .toast { top: 16px; bottom: auto; }
     if (sp) sp.value = spiritFilter;
   }
 
+  /* ------------------------------ 配方检索 ------------------------------ */
+
+  const SYN = {
+    朗姆: 'rum', 青柠: 'lime', 柠檬: 'lemon', 龙舌兰: 'tequila', 威士忌: 'whiskey',
+    伏特加: 'vodka', 金酒: 'gin', 咖啡: 'coffee', 苦: 'bitter', 甜: 'sweet',
+    薄荷: 'mint', 橙: 'orange', 姜: 'ginger', 苦精: 'bitters'
+  };
+
+  function synTerms(word) {
+    const out = [word];
+    if (SYN[word]) out.push(SYN[word]);
+    Object.keys(SYN).forEach((k) => {
+      if (k === word) out.push(SYN[k]);
+      if (SYN[k] === word) out.push(k);
+    });
+    return out.filter((v, i, a) => v && a.indexOf(v) === i);
+  }
+
+  /* 取这杯酒最突出的几个风味词（按用量加权，与评分用的标签一致） */
+  function flavorWords(p) {
+    const map = {};
+    (p.items || []).forEach((pair) => {
+      const d = D.ingredients[pair[0]];
+      if (!d || !d.tags) return;
+      const w = (pair[1] || 0) / 30;
+      Object.keys(d.tags).forEach((t) => { map[t] = (map[t] || 0) + d.tags[t] * w; });
+    });
+    return Object.keys(map).sort((a, b) => map[b] - map[a]).slice(0, 6);
+  }
+
+  function buildIndex() {
+    const rows = [];
+    const ingOf = (id) => {
+      const d = D.ingredients[id];
+      return d ? { name: d.name, en: d.en || '' } : null;
+    };
+    D.presets.forEach((p) => {
+      rows.push({
+        kind: 'classic', id: p.id, name: p.name, en: p.en || '',
+        sub: p.family + ' · ' + p.en,
+        flavor: flavorWords(p).concat([p.family]).join(' '),
+        items: (p.items || []).map((pair) => ingOf(pair[0])).filter(Boolean)
+      });
+    });
+    saved.forEach((r) => {
+      rows.push({
+        kind: 'saved', id: r.id, name: r.name, en: '',
+        sub: '我的特调 · ' + ((r.flavor || []).join('/') || '未命名'),
+        flavor: (r.flavor || []).join(' '),
+        items: (r.items || []).map((it) => ingOf(it.id)).filter(Boolean)
+      });
+    });
+    return rows;
+  }
+
+  function searchRecipes(q) {
+    /* 三层匹配：酒名 → 原料 → 风味；命中酒名的排最前，原料比风味更具体 */
+    const words = String(q).toLowerCase().split(/\s+/).filter(Boolean).map(synTerms);
+    const rows = buildIndex();
+    const hits = [];
+    rows.forEach((row) => {
+      const name = String(row.name || '').toLowerCase();
+      const en = String(row.en || '').toLowerCase();
+      const flavor = String(row.flavor || '').toLowerCase();
+      const ingText = row.items.map((d) => (d.name + ' ' + d.en).toLowerCase());
+
+      if (words.every((alts) => alts.some((w) => name.indexOf(w) >= 0 || en.indexOf(w) >= 0))) {
+        hits.push({ row, rank: 0, by: 'name', why: '' });
+        return;
+      }
+
+      const matched = [];
+      const ingHit = words.every((alts) => {
+        for (let i = 0; i < ingText.length; i++) {
+          if (alts.some((w) => ingText[i].indexOf(w) >= 0)) {
+            if (matched.indexOf(row.items[i].name) < 0) matched.push(row.items[i].name);
+            return true;
+          }
+        }
+        return false;
+      });
+      if (ingHit) { hits.push({ row, rank: 1, by: 'ingredient', why: matched.join('、') }); return; }
+
+      let flavWhy = null;
+      const flavHit = words.every((alts) => {
+        const hit = alts.find((w) => flavor.indexOf(w) >= 0);
+        if (hit && !flavWhy) flavWhy = hit;
+        return !!hit;
+      });
+      if (flavHit) hits.push({ row, rank: 2, by: 'flavor', why: flavWhy || '' });
+    });
+    hits.sort((a, b) => a.rank - b.rank || a.row.name.length - b.row.name.length);
+    return hits;
+  }
+
+  function hl(text, q) {
+    const words = String(q).toLowerCase().split(/\s+/).filter(Boolean);
+    let out = esc(text);
+    words.forEach((w) => {
+      if (!w) return;
+      const re = new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\  function openMenu() {') + ')', 'gi');
+      out = out.replace(re, '<mark>$1</mark>');
+    });
+    return out;
+  }
+
+  function renderSearchResults(body) {
+    const q = menuQuery.trim();
+    const hits = searchRecipes(q);
+    if (!hits.length) {
+      body.innerHTML = '<div class="menu-empty menu-empty-strong">没有找到相关配方</div>' +
+        '<div class="menu-hint">按酒名、风味或原料搜索：教父 / 烟熏 / 青柠。</div>';
+      return;
+    }
+    let html = '<div class="menu-group">搜索结果 <b>' + hits.length + '</b></div><div class="menu-list">';
+    hits.forEach((h) => {
+      const row = h.row;
+      const info = row.kind === 'classic'
+        ? '<button class="mi-info" type="button" data-info="' + row.id + '" aria-label="查看详情">i</button>'
+        : '';
+      html += '<div class="menu-item">' +
+        '<button class="mi-pick" type="button" data-pick="' + row.id + '" data-kind="' + row.kind + '">' +
+          '<span class="mi-main"><b>' + hl(row.name, q) + '</b><i>' + esc(row.sub) +
+          (h.why ? (h.by === 'flavor' ? ' · 风味 ' + esc(h.why) : ' · 含 ' + esc(h.why)) : '') +
+          '</i></span></button>' + info + '</div>';
+    });
+    html += '</div>';
+    body.innerHTML = html;
+  }
+
   function openMenu() {
     pendingDelete = null;
+    const ms = $('menu-search');
+    if (ms) { ms.value = ''; }
+    menuQuery = '';
     renderMenu();
     $('menu-sheet').hidden = false;
     $('menu-backdrop').hidden = false;
@@ -2390,6 +2695,8 @@ body.picker-open .toast { top: 16px; bottom: auto; }
   function bindMenu() {
     $('preset-btn').addEventListener('click', openMenu);
     $('menu-close').addEventListener('click', closeMenu);
+    const mSearch = $('menu-search');
+    if (mSearch) mSearch.addEventListener('input', () => { menuQuery = mSearch.value; renderMenu(); });
     $('menu-backdrop').addEventListener('click', closeMenu);
     $('detail-close').addEventListener('click', closeDetail);
     $('detail-backdrop').addEventListener('click', closeDetail);
@@ -2513,10 +2820,13 @@ body.picker-open .toast { top: 16px; bottom: auto; }
   function unitOf(def) { return def.unit === 'dash' ? 'dash' : def.unit === 'leaf' ? '叶' : def.unit === 'pinch' ? '撮' : 'ml'; }
   function maxOf(def) {
     if (def.max) return def.max;
-    if (def.unit === 'dash') return 8;
-    if (def.unit === 'leaf') return 16;
-    if (def.cat === 'spirit') return 150;
-    return 120;
+    if (def.unit === 'dash') return 4;
+    if (def.unit === 'leaf') return 12;
+    if (def.unit === 'pinch') return 2;
+    if (def.cat === 'spirit') return 90;
+    if (def.cat === 'mixer') return 180;
+    if (def.cat === 'texture') return 30;
+    return 40;
   }
   function stepOf(def) { return def.unit === 'dash' || def.unit === 'pinch' ? 0.5 : 1; }
   function defaultAmount(def) {
@@ -2530,6 +2840,26 @@ body.picker-open .toast { top: 16px; bottom: auto; }
     if (def.cat === 'mixer') return 60;
     if (def.cat === 'texture') return 15;
     return 15;
+  }
+
+  /* 每份的量：烈酒 15 ml、酸甜 5 ml、气泡 30 ml、苦精/叶 1 */
+  function portionOf(def) {
+    if (def.unit === 'dash' || def.unit === 'pinch' || def.unit === 'leaf') return 1;
+    if (def.cat === 'acid' || def.cat === 'sweet') return 5;
+    if (def.cat === 'mixer') return 30;
+    return 15;
+  }
+
+  /* 每次加减半份 */
+  function halfPortionOf(def) {
+    if (def.unit === 'dash' || def.unit === 'pinch') return 0.5;
+    if (def.unit === 'leaf') return 1;
+    return portionOf(def) / 2;
+  }
+
+  function portionLabel(def, amount) {
+    const n = Math.round(amount / portionOf(def) * 10) / 10;
+    return (Number.isInteger(n) ? n : n.toFixed(1)) + ' 份';
   }
   function fmtAmt(def, v) {
     const n = Math.round(v * 10) / 10;
@@ -2888,7 +3218,7 @@ body.picker-open .toast { top: 16px; bottom: auto; }
     if (!def) return;
     const exist = state.items.find((i) => i.id === id);
     if (exist) {
-      exist.amount = Math.min(maxOf(def), exist.amount + defaultAmount(def));
+      exist.amount = Math.min(maxOf(def), exist.amount + halfPortionOf(def));
     } else {
       state.items.push({ id, amount: defaultAmount(def) });
     }
@@ -2918,17 +3248,24 @@ body.picker-open .toast { top: 16px; bottom: auto; }
       row.className = 'ing';
       row.innerHTML = `
         <div class="ing-name"><b>${def.name}</b><span>${def.en || ''}</span></div>
-        <input type="range" min="0" max="${maxOf(def)}" step="${stepOf(def)}" value="${item.amount}">
-        <div class="ing-amt">${fmtAmt(def, item.amount)}<i>${unitOf(def)}</i></div>
+        <div class="ing-qty">
+          <button class="qty-btn" type="button" data-dir="-1" aria-label="减一份">−</button>
+          <div class="ing-amt">${fmtAmt(def, item.amount)}<i>${unitOf(def)}</i><em>${portionLabel(def, item.amount)}</em></div>
+          <button class="qty-btn" type="button" data-dir="1" aria-label="加一份">+</button>
+        </div>
         <button class="ing-rm" type="button" title="移除" aria-label="移除 ${def.name}">×</button>`;
 
-      const input = row.querySelector('input');
       const amt = row.querySelector('.ing-amt');
-      input.addEventListener('input', (e) => {
-        item.amount = Number(e.target.value);
-        amt.innerHTML = `${fmtAmt(def, item.amount)}<i>${unitOf(def)}</i>`;
-        update();
-        markCustom();
+      row.querySelectorAll('.qty-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = halfPortionOf(def);
+          const dir = Number(btn.getAttribute('data-dir'));
+          const next = Math.min(maxOf(def), Math.max(p, item.amount + dir * p));
+          item.amount = Math.round(next * 10) / 10;
+          amt.innerHTML = `${fmtAmt(def, item.amount)}<i>${unitOf(def)}</i><em>${portionLabel(def, item.amount)}</em>`;
+          update();
+          markCustom();
+        });
       });
       row.querySelector('.ing-rm').addEventListener('click', () => {
         state.items = state.items.filter((x) => x !== item);
@@ -3050,8 +3387,16 @@ body.picker-open .toast { top: 16px; bottom: auto; }
     return `最弱的一环是「${worst[0]}」（${s[worst[1]]} 分），下面是具体改法。`;
   }
 
+  function notesHTML(res) {
+    const list = (res.notes || []).slice(0, 4);
+    if (!list.length) return '';
+    const items = list.map((n) =>
+      `<p class="note note-${n.level || 'info'}">${n.text}</p>`).join('');
+    return `<div class="notes">${items}</div>`;
+  }
+
   function adviceHTML(res, sug) {
-    let html = '';
+    let html = notesHTML(res);
 
     if (res.caps && res.caps.length && !sug.issues.length) {
       html += `<div class="caps"><b>硬伤</b>${res.caps.map((c) => `<p>${c.reason}</p>`).join('')}</div>`;

@@ -59,6 +59,7 @@
   let sortBy = 'time';        // time | score
   let spiritFilter = 'all';   // 'all' | 基酒 id | ''（无酒精）
   let pendingDelete = null;
+  let menuQuery = '';
   let pendingTimer = null;
 
   function savedMeta(rec) {
@@ -119,6 +120,7 @@
   function renderMenu() {
     const body = $('menu-body');
     if (!body) return;
+    if (menuQuery.trim()) { renderSearchResults(body); return; }
     const list = savedSorted();
     let html = '';
 
@@ -173,8 +175,141 @@
     if (sp) sp.value = spiritFilter;
   }
 
+  /* ------------------------------ 配方检索 ------------------------------ */
+
+  const SYN = {
+    朗姆: 'rum', 青柠: 'lime', 柠檬: 'lemon', 龙舌兰: 'tequila', 威士忌: 'whiskey',
+    伏特加: 'vodka', 金酒: 'gin', 咖啡: 'coffee', 苦: 'bitter', 甜: 'sweet',
+    薄荷: 'mint', 橙: 'orange', 姜: 'ginger', 苦精: 'bitters'
+  };
+
+  function synTerms(word) {
+    const out = [word];
+    if (SYN[word]) out.push(SYN[word]);
+    Object.keys(SYN).forEach((k) => {
+      if (k === word) out.push(SYN[k]);
+      if (SYN[k] === word) out.push(k);
+    });
+    return out.filter((v, i, a) => v && a.indexOf(v) === i);
+  }
+
+  /* 取这杯酒最突出的几个风味词（按用量加权，与评分用的标签一致） */
+  function flavorWords(p) {
+    const map = {};
+    (p.items || []).forEach((pair) => {
+      const d = D.ingredients[pair[0]];
+      if (!d || !d.tags) return;
+      const w = (pair[1] || 0) / 30;
+      Object.keys(d.tags).forEach((t) => { map[t] = (map[t] || 0) + d.tags[t] * w; });
+    });
+    return Object.keys(map).sort((a, b) => map[b] - map[a]).slice(0, 6);
+  }
+
+  function buildIndex() {
+    const rows = [];
+    const ingOf = (id) => {
+      const d = D.ingredients[id];
+      return d ? { name: d.name, en: d.en || '' } : null;
+    };
+    D.presets.forEach((p) => {
+      rows.push({
+        kind: 'classic', id: p.id, name: p.name, en: p.en || '',
+        sub: p.family + ' · ' + p.en,
+        flavor: flavorWords(p).concat([p.family]).join(' '),
+        items: (p.items || []).map((pair) => ingOf(pair[0])).filter(Boolean)
+      });
+    });
+    saved.forEach((r) => {
+      rows.push({
+        kind: 'saved', id: r.id, name: r.name, en: '',
+        sub: '我的特调 · ' + ((r.flavor || []).join('/') || '未命名'),
+        flavor: (r.flavor || []).join(' '),
+        items: (r.items || []).map((it) => ingOf(it.id)).filter(Boolean)
+      });
+    });
+    return rows;
+  }
+
+  function searchRecipes(q) {
+    /* 三层匹配：酒名 → 原料 → 风味；命中酒名的排最前，原料比风味更具体 */
+    const words = String(q).toLowerCase().split(/\s+/).filter(Boolean).map(synTerms);
+    const rows = buildIndex();
+    const hits = [];
+    rows.forEach((row) => {
+      const name = String(row.name || '').toLowerCase();
+      const en = String(row.en || '').toLowerCase();
+      const flavor = String(row.flavor || '').toLowerCase();
+      const ingText = row.items.map((d) => (d.name + ' ' + d.en).toLowerCase());
+
+      if (words.every((alts) => alts.some((w) => name.indexOf(w) >= 0 || en.indexOf(w) >= 0))) {
+        hits.push({ row, rank: 0, by: 'name', why: '' });
+        return;
+      }
+
+      const matched = [];
+      const ingHit = words.every((alts) => {
+        for (let i = 0; i < ingText.length; i++) {
+          if (alts.some((w) => ingText[i].indexOf(w) >= 0)) {
+            if (matched.indexOf(row.items[i].name) < 0) matched.push(row.items[i].name);
+            return true;
+          }
+        }
+        return false;
+      });
+      if (ingHit) { hits.push({ row, rank: 1, by: 'ingredient', why: matched.join('、') }); return; }
+
+      let flavWhy = null;
+      const flavHit = words.every((alts) => {
+        const hit = alts.find((w) => flavor.indexOf(w) >= 0);
+        if (hit && !flavWhy) flavWhy = hit;
+        return !!hit;
+      });
+      if (flavHit) hits.push({ row, rank: 2, by: 'flavor', why: flavWhy || '' });
+    });
+    hits.sort((a, b) => a.rank - b.rank || a.row.name.length - b.row.name.length);
+    return hits;
+  }
+
+  function hl(text, q) {
+    const words = String(q).toLowerCase().split(/\s+/).filter(Boolean);
+    let out = esc(text);
+    words.forEach((w) => {
+      if (!w) return;
+      const re = new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\  function openMenu() {') + ')', 'gi');
+      out = out.replace(re, '<mark>$1</mark>');
+    });
+    return out;
+  }
+
+  function renderSearchResults(body) {
+    const q = menuQuery.trim();
+    const hits = searchRecipes(q);
+    if (!hits.length) {
+      body.innerHTML = '<div class="menu-empty menu-empty-strong">没有找到相关配方</div>' +
+        '<div class="menu-hint">按酒名、风味或原料搜索：教父 / 烟熏 / 青柠。</div>';
+      return;
+    }
+    let html = '<div class="menu-group">搜索结果 <b>' + hits.length + '</b></div><div class="menu-list">';
+    hits.forEach((h) => {
+      const row = h.row;
+      const info = row.kind === 'classic'
+        ? '<button class="mi-info" type="button" data-info="' + row.id + '" aria-label="查看详情">i</button>'
+        : '';
+      html += '<div class="menu-item">' +
+        '<button class="mi-pick" type="button" data-pick="' + row.id + '" data-kind="' + row.kind + '">' +
+          '<span class="mi-main"><b>' + hl(row.name, q) + '</b><i>' + esc(row.sub) +
+          (h.why ? (h.by === 'flavor' ? ' · 风味 ' + esc(h.why) : ' · 含 ' + esc(h.why)) : '') +
+          '</i></span></button>' + info + '</div>';
+    });
+    html += '</div>';
+    body.innerHTML = html;
+  }
+
   function openMenu() {
     pendingDelete = null;
+    const ms = $('menu-search');
+    if (ms) { ms.value = ''; }
+    menuQuery = '';
     renderMenu();
     $('menu-sheet').hidden = false;
     $('menu-backdrop').hidden = false;
@@ -272,6 +407,8 @@
   function bindMenu() {
     $('preset-btn').addEventListener('click', openMenu);
     $('menu-close').addEventListener('click', closeMenu);
+    const mSearch = $('menu-search');
+    if (mSearch) mSearch.addEventListener('input', () => { menuQuery = mSearch.value; renderMenu(); });
     $('menu-backdrop').addEventListener('click', closeMenu);
     $('detail-close').addEventListener('click', closeDetail);
     $('detail-backdrop').addEventListener('click', closeDetail);
@@ -395,10 +532,13 @@
   function unitOf(def) { return def.unit === 'dash' ? 'dash' : def.unit === 'leaf' ? '叶' : def.unit === 'pinch' ? '撮' : 'ml'; }
   function maxOf(def) {
     if (def.max) return def.max;
-    if (def.unit === 'dash') return 8;
-    if (def.unit === 'leaf') return 16;
-    if (def.cat === 'spirit') return 150;
-    return 120;
+    if (def.unit === 'dash') return 4;
+    if (def.unit === 'leaf') return 12;
+    if (def.unit === 'pinch') return 2;
+    if (def.cat === 'spirit') return 90;
+    if (def.cat === 'mixer') return 180;
+    if (def.cat === 'texture') return 30;
+    return 40;
   }
   function stepOf(def) { return def.unit === 'dash' || def.unit === 'pinch' ? 0.5 : 1; }
   function defaultAmount(def) {
@@ -412,6 +552,26 @@
     if (def.cat === 'mixer') return 60;
     if (def.cat === 'texture') return 15;
     return 15;
+  }
+
+  /* 每份的量：烈酒 15 ml、酸甜 5 ml、气泡 30 ml、苦精/叶 1 */
+  function portionOf(def) {
+    if (def.unit === 'dash' || def.unit === 'pinch' || def.unit === 'leaf') return 1;
+    if (def.cat === 'acid' || def.cat === 'sweet') return 5;
+    if (def.cat === 'mixer') return 30;
+    return 15;
+  }
+
+  /* 每次加减半份 */
+  function halfPortionOf(def) {
+    if (def.unit === 'dash' || def.unit === 'pinch') return 0.5;
+    if (def.unit === 'leaf') return 1;
+    return portionOf(def) / 2;
+  }
+
+  function portionLabel(def, amount) {
+    const n = Math.round(amount / portionOf(def) * 10) / 10;
+    return (Number.isInteger(n) ? n : n.toFixed(1)) + ' 份';
   }
   function fmtAmt(def, v) {
     const n = Math.round(v * 10) / 10;
@@ -770,7 +930,7 @@
     if (!def) return;
     const exist = state.items.find((i) => i.id === id);
     if (exist) {
-      exist.amount = Math.min(maxOf(def), exist.amount + defaultAmount(def));
+      exist.amount = Math.min(maxOf(def), exist.amount + halfPortionOf(def));
     } else {
       state.items.push({ id, amount: defaultAmount(def) });
     }
@@ -800,17 +960,24 @@
       row.className = 'ing';
       row.innerHTML = `
         <div class="ing-name"><b>${def.name}</b><span>${def.en || ''}</span></div>
-        <input type="range" min="0" max="${maxOf(def)}" step="${stepOf(def)}" value="${item.amount}">
-        <div class="ing-amt">${fmtAmt(def, item.amount)}<i>${unitOf(def)}</i></div>
+        <div class="ing-qty">
+          <button class="qty-btn" type="button" data-dir="-1" aria-label="减一份">−</button>
+          <div class="ing-amt">${fmtAmt(def, item.amount)}<i>${unitOf(def)}</i><em>${portionLabel(def, item.amount)}</em></div>
+          <button class="qty-btn" type="button" data-dir="1" aria-label="加一份">+</button>
+        </div>
         <button class="ing-rm" type="button" title="移除" aria-label="移除 ${def.name}">×</button>`;
 
-      const input = row.querySelector('input');
       const amt = row.querySelector('.ing-amt');
-      input.addEventListener('input', (e) => {
-        item.amount = Number(e.target.value);
-        amt.innerHTML = `${fmtAmt(def, item.amount)}<i>${unitOf(def)}</i>`;
-        update();
-        markCustom();
+      row.querySelectorAll('.qty-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = halfPortionOf(def);
+          const dir = Number(btn.getAttribute('data-dir'));
+          const next = Math.min(maxOf(def), Math.max(p, item.amount + dir * p));
+          item.amount = Math.round(next * 10) / 10;
+          amt.innerHTML = `${fmtAmt(def, item.amount)}<i>${unitOf(def)}</i><em>${portionLabel(def, item.amount)}</em>`;
+          update();
+          markCustom();
+        });
       });
       row.querySelector('.ing-rm').addEventListener('click', () => {
         state.items = state.items.filter((x) => x !== item);
@@ -932,8 +1099,16 @@
     return `最弱的一环是「${worst[0]}」（${s[worst[1]]} 分），下面是具体改法。`;
   }
 
+  function notesHTML(res) {
+    const list = (res.notes || []).slice(0, 4);
+    if (!list.length) return '';
+    const items = list.map((n) =>
+      `<p class="note note-${n.level || 'info'}">${n.text}</p>`).join('');
+    return `<div class="notes">${items}</div>`;
+  }
+
   function adviceHTML(res, sug) {
-    let html = '';
+    let html = notesHTML(res);
 
     if (res.caps && res.caps.length && !sug.issues.length) {
       html += `<div class="caps"><b>硬伤</b>${res.caps.map((c) => `<p>${c.reason}</p>`).join('')}</div>`;

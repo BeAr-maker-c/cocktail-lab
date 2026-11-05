@@ -670,3 +670,42 @@ body.picker-open .toast { top: 16px; bottom: auto; }
   font-style: normal; font-size: 10.5px; color: var(--dim); line-height: 1.4;
   max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+
+
+/* 按份加减 */
+.ing-qty { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.qty-btn {
+  width: 28px; height: 28px; padding: 0; flex: 0 0 auto;
+  border: 1px solid var(--line-2); border-radius: 8px;
+  background: var(--panel-2); color: var(--ink);
+  font-size: 15px; line-height: 1;
+}
+.qty-btn:hover { border-color: var(--amber); color: var(--amber-hi); }
+.ing-amt { min-width: 64px; text-align: right; }
+.ing-amt em { display: block; font-style: normal; font-size: 10px; color: var(--dim); }
+
+/* 结果区的提示（notes）：装饰、薄荷、苦艾、气泡等 */
+.notes { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.note {
+  margin: 0; padding: 7px 10px; border-radius: 8px;
+  font-size: 12.5px; line-height: 1.6; color: var(--muted);
+  background: var(--panel-2); border: 1px solid var(--line);
+}
+.note-good { border-color: rgba(224, 167, 94, .45); color: var(--amber-hi); }
+.note-warn { border-color: rgba(208, 138, 90, .45); color: #d08a5a; }
+.note-bad { border-color: rgba(221, 122, 109, .45); color: #dd7a6d; }
+.note-info { color: var(--dim); }
+
+
+/* 配方检索 */
+.menu-search-row { padding: 10px 14px 4px; }
+.menu-search-row input {
+  width: 100%; box-sizing: border-box;
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 9px; padding: 9px 12px; font-size: 14px; color: var(--ink); outline: none;
+}
+.menu-search-row input:focus { border-color: var(--amber); }
+.menu-search-row input::placeholder { color: var(--dim); }
+.mi-main mark { background: rgba(224, 167, 94, .22); color: var(--amber-hi); border-radius: 3px; padding: 0 1px; }
+.menu-empty-strong { color: var(--ink); font-size: 13.5px; padding-top: 22px; }
+.menu-hint { font-size: 12px; color: var(--dim); line-height: 1.8; padding: 2px 4px 10px; }

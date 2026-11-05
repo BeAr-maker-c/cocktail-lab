@@ -75,13 +75,70 @@
   }
 
   /* ---------------------------- 主计算 ---------------------------- */
+  /* 装饰契合度：0–100，装饰和这杯酒的风味越贴合越高（同源优先） */
+  function garnishFit(g, style, c) {
+    let fit = 60;
+    const citrus = c.citrusMl >= 8;
+    const minty = c.mintMl > 0;
+    const bitter = c.bitterModMl >= 15;
+    const egg = c.eggMl > 0;
+    if (g === 'peel') {
+      if (citrus) fit += 30; else if (bitter) fit += 28;
+      else if (style === 'spirit') fit += 20; else if (style === 'highball') fit += 15;
+      if (style === 'dessert') fit -= 15;
+    } else if (g === 'lime_wedge') {
+      if (citrus) fit += 32; else if (style === 'highball') fit += 15; else fit -= 10;
+      if (style === 'dessert') fit -= 20;
+    } else if (g === 'orange_slice') {
+      if (bitter) fit += 26; else if (style === 'highball') fit += 18; else fit += 5;
+      if (style === 'dessert') fit -= 15;
+    } else if (g === 'salt') {
+      if (c.agave || c.tomatoMl > 0) fit += 30;
+      else if (style === 'highball') fit += 15; else if (style === 'sour') fit += 5;
+      if (style === 'dessert') fit -= 20;
+    } else if (g === 'olive') {
+      if (style === 'spirit' && !citrus && !bitter && !c.dark) fit += 30;
+      else if (style === 'spirit' && !bitter && !c.dark) fit += 5;
+      if (style === 'dessert' || style === 'sour') fit -= 25;
+    } else if (g === 'cherry') {
+      if (c.dark && !bitter) fit += 25; else if (c.dark) fit += 8;
+      else if (style === 'dessert') fit += 22;
+      else if (style === 'sour') fit -= 8; else fit -= 5;
+    } else if (g === 'herb') {
+      if (minty || style === 'highball') fit += 25; else if (style === 'sour') fit += 8;
+    } else if (g === 'cucumber') {
+      if (style === 'highball') fit += 24; else if (style === 'spirit') fit -= 15; else fit += 6;
+      if (style === 'dessert') fit -= 15;
+    } else if (g === 'celery') {
+      if (c.tomatoMl > 0) fit += 32; else if (style === 'savory') fit += 20; else fit -= 20;
+    } else if (g === 'coffee_bean') {
+      if (c.coffeeMl > 0 || style === 'dessert') fit += 30; else if (style === 'spirit') fit -= 10;
+    } else if (g === 'cocoa') {
+      if (style === 'dessert') fit += 26; else fit -= 15;
+    } else if (g === 'cinnamon') {
+      if (c.tropical) fit += 22; else if (style === 'dessert') fit += 20;
+      else if (style === 'highball') fit += 16; else if (style === 'spirit') fit += 6;
+      if (style === 'savory') fit -= 10;
+    } else if (g === 'bitters_dot') {
+      if (egg) fit += 26; else if (style === 'sour') fit += 14; else fit += 4;
+    } else if (g === 'chili') {
+      if (c.tomatoMl > 0) fit += 35; else if (c.hotMl > 0) fit += 20;
+      else if (style === 'spirit') fit -= 10;
+      if (style === 'dessert') fit -= 25;
+    } else if (style === 'spirit') {
+      fit -= 8;
+    }
+    return clamp(fit);
+  }
+
   function analyze(state, opts) {
     opts = opts || {};
     const list = expand(state);
     if (!list.length) return emptyResult();
 
     let preVol = 0, alc = 0, S = 0, A = 0, B = 0, AR = 0, BD = 0;
-    let citrusMl = 0, carbMl = 0, creamyMl = 0, dairyMl = 0, mintMl = 0, eggMl = 0;
+    let citrusMl = 0, carbMl = 0, creamyMl = 0, dairyMl = 0, mintMl = 0, eggMl = 0, bitterModMl = 0;
+    let darkMl = 0, tropicalMl = 0, agaveMl = 0;
     let absintheMl = 0, bittersDash = 0, tomatoMl = 0, coffeeMl = 0, spiritMl = 0;
     let saltMl = 0, hotMl = 0, hasModifier = false, strongMods = 0;
     const famWeight = {};
@@ -104,6 +161,11 @@
       if (def.dairy) dairyMl += ml;
       if (id === 'mint') mintMl += ml;
       if (id === 'egg_white') eggMl += ml;
+      if (def.cat === 'modifier' && def.bitter >= 4) bitterModMl += ml;
+      if (id === 'vermouth_sweet' || id === 'rye' || id === 'bourbon' || id === 'scotch' ||
+        id === 'scotch_peat' || id === 'cognac' || id === 'rum_aged' || id === 'rum_dark') darkMl += ml;
+      if (id === 'orgeat' || id === 'pineapple') tropicalMl += ml;
+      if (id === 'tequila' || id === 'mezcal') agaveMl += ml;
       if (id === 'absinthe') absintheMl += ml;
       if (id === 'tomato') tomatoMl += ml;
       if (id === 'espresso' || id === 'coffee_liqueur') coffeeMl += ml;
@@ -175,9 +237,9 @@
     let structure = 0;
     structure += alc > 8 ? 40 : 22;
     structure += (hasModifier || (Ac > 6 && Sc > 40)) ? 20 : 6;
-    const hasFinish = bittersDash > 0 || absintheMl > 0 ||
-      ['peel', 'herb', 'olive', 'cherry'].indexOf(state.garnish) >= 0;
-    structure += hasFinish ? 15 : 5;
+    const gFit = garnishFit(state.garnish, style, { citrusMl, mintMl, tomatoMl, hotMl, eggMl, coffeeMl, bitterModMl, dark: darkMl > 0, tropical: tropicalMl > 0, agave: agaveMl > 0 });
+    const hasFinish = bittersDash > 0 || absintheMl > 0 || gFit >= 75;
+    structure += Math.round(gFit * 0.15);
 
     const fams = Object.keys(famWeight).filter((f) => famWeight[f] / preVol >= 0.07);
     const famScore = fams.length === 1 ? 14 : fams.length <= 4 ? 25 : fams.length === 5 ? 18 : 10;
@@ -218,11 +280,16 @@
 
     /* ---------------- 5. 干净度 ---------------- */
     const notes = [];
+    if (state.garnish && state.garnish !== 'none') {
+      if (gFit < 55) notes.push({ level: 'warn', text: '装饰和这杯酒的风味不太搭，考虑换一个' });
+      else if (gFit >= 85) notes.push({ level: 'good', text: '装饰和酒体很搭，闻香先到位（装饰 ' + Math.round(gFit) + '）' });
+      else notes.push({ level: 'info', text: '装饰中规中矩（装饰 ' + Math.round(gFit) + '），可以换更贴合这杯的' });
+    }
     let clean = 100;
     if (mintMl > 0 && state.tech === 'shake') { clean -= 8; notes.push({ level: 'warn', text: '薄荷入摇壶会碎成渣，建议拍打后最后放入' }); }
     if (mintMl > 0 && state.tech === 'muddle') { clean -= 4; notes.push({ level: 'info', text: '薄荷轻压两三下就够，压出汁会带叶苦' }); }
     if (absintheMl > 10) { clean -= 18; notes.push({ level: 'warn', text: '苦艾用量过大，茴香会盖住其他所有风味' }); }
-    if (bittersDash > 6) clean -= (bittersDash - 6) * 3;
+    if (bittersDash > 6) { clean -= (bittersDash - 6) * 3; notes.push({ level: 'warn', text: '苦精超过 6 dash，尾段会发苦发干' }); }
     if (dairyMl > 4 && Ac > 22) { clean -= 30; notes.push({ level: 'bad', text: '奶油遇强酸会结絮，质地会变渣' }); }
     if (tomatoMl > 0 && dairyMl > 4) { clean -= 30; notes.push({ level: 'bad', text: '番茄与奶制品同杯会絮凝' }); }
     if (water < 0.05 && state.tech !== 'layer') { clean -= 12; notes.push({ level: 'warn', text: '几乎没有稀释，入口会酒精冲、香气闷' }); }
@@ -235,6 +302,8 @@
 
     /* ---------------- 总分 + 一票否决 ---------------- */
     let total = 0.30 * balance + 0.25 * structure + 0.20 * temper + 0.15 * texture + 0.10 * clean;
+    /* 装饰影响呈现：契合得高加一点，不搭则扣一点，最多 ±3 分 */
+    total += Math.max(-3, Math.min(3, (gFit - 65) / 35 * 3));
 
     const caps = [];
     if (list.length < 2) caps.push({ key: 'lonely', cap: 55, reason: '只有一种材料，还不构成一杯鸡尾酒' });
@@ -294,6 +363,7 @@
         balance: Math.round(balance), structure: Math.round(structure),
         temper: Math.round(temper), texture: Math.round(texture), clean: Math.round(clean)
       },
+      garnishFit: Math.round(gFit),
       radar,
       abv: round1(abv), abvPre: round1(preVol ? alc / preVol * 100 : 0),
       preVol: Math.round(preVol), finalVol: Math.round(finalVol),
@@ -548,20 +618,63 @@
       }
     }
 
-    /* 干净度 */
-    if (res.scores.clean < 82 && !capKeys.has('carb') && !capKeys.has('curdle') && !capKeys.has('absinthe')) {
-      const first = (res.notes || [])[0];
+    /* 干净度：低于 82 分时置顶一条建议（有硬伤卡时以硬伤为准，避免重复） */
+    if (res.scores.clean < 82 && !caps.length) {
+      const warn = (res.notes || [])
+        .filter((n) => n.level === 'bad' || n.level === 'warn')
+        .sort((a, b) => (a.level === 'bad' ? 0 : 1) - (b.level === 'bad' ? 0 : 1));
+      const first = warn[0];
       if (first) {
-        const key = 'clean_' + first.text.slice(0, 6);
-        push(key, '干净度', first.text.split('；')[0],
-          '干净度一票否决，优先级高于任何比例调整。',
-          '按提示修正', (s) => {
-            if ((s.items || []).some((i) => i.id === 'mint') && (s.tech === 'muddle' || s.tech === 'shake')) { s.tech = 'build'; s.time = 2; }
-            if (amountOf(s, 'absinthe') > 10) setAmount(s, 'absinthe', 5);
-            if (res.metrics.acid > 22) ['cream', 'coconut_cream'].forEach((id) => setAmount(s, id, 0));
-            if (TECHS[s.tech] && (s.tech === 'shake' || s.tech === 'stir') &&
-              (s.items || []).some((i) => ING[i.id] && ING[i.id].carbonated)) { s.tech = 'build'; s.time = 3; }
-          });
+        const t = first.text;
+        let label = t.split('，')[0];
+        let fixLabel = '按提示修正';
+        let apply = null;
+
+        if (t.indexOf('薄荷') >= 0) {
+          label = '摇壶里有薄荷';
+          fixLabel = '改成直调';
+          apply = (s) => { s.tech = 'build'; s.time = 2; };
+        } else if (t.indexOf('苦艾') >= 0) {
+          label = '苦艾过量';
+          fixLabel = '苦艾降到 5 ml';
+          apply = (s) => setAmount(s, 'absinthe', 5);
+        } else if (t.indexOf('气泡') >= 0) {
+          label = '气泡被摇没了';
+          fixLabel = '改成直调';
+          apply = (s) => { s.tech = 'build'; s.time = 3; };
+        } else if (t.indexOf('番茄') >= 0) {
+          label = '奶与番茄同杯';
+          fixLabel = '去掉奶制品';
+          apply = (s) => ['cream', 'coconut_cream'].forEach((id) => setAmount(s, id, 0));
+        } else if (t.indexOf('奶') >= 0) {
+          label = '奶油遇酸结絮';
+          fixLabel = '去掉奶制品';
+          apply = (s) => ['cream', 'coconut_cream'].forEach((id) => setAmount(s, id, 0));
+        } else if (t.indexOf('苦精') >= 0) {
+          label = '苦精加太多';
+          fixLabel = '苦精减到 2 dash';
+          apply = (s) => setAmount(s, 'angostura', 2);
+        } else if (t.indexOf('蛋清') >= 0) {
+          label = '蛋清没干摇';
+          fixLabel = '打开干摇';
+          apply = (s) => { s.dry = true; };
+        } else if (t.indexOf('强香') >= 0) {
+          label = '强香材料太多';
+          fixLabel = '最香的一味减半';
+          apply = (s) => {
+            const strong = (s.items || [])
+              .filter((i) => ING[i.id] && ING[i.id].cat === 'modifier' && ING[i.id].aroma >= 8)
+              .sort((a, b) => b.amount - a.amount)[0];
+            if (strong) setAmount(s, strong.id, Math.max(5, Math.round(strong.amount / 2)));
+          };
+        } else if (t.indexOf('浑浊') >= 0) {
+          label = '烈酒型摇匀了';
+          fixLabel = '改成搅拌';
+          apply = (s) => { s.tech = 'stir'; s.time = 25; };
+        }
+
+        push('clean_' + label, '干净度', label,
+          '干净度一票否决，优先级高于任何比例调整。', fixLabel, apply || (() => {}));
       }
     }
 

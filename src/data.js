@@ -96,24 +96,28 @@
       name: '西柚汁', en: 'Grapefruit Juice', cat: 'acid', abv: 0,
       sweet: 2.8, acid: 3.4, bitter: 1.6, aroma: 4.0, body: 1.4,
       fam: ['柑橘', '苦'], tags: { 西柚: 5.0, 苦: 1.8 }, fresh: true,
+      max: 180,
       note: '酸里带一点柚皮的苦，适合配龙舌兰'
     },
     cranberry: {
       name: '蔓越莓汁', en: 'Cranberry Juice', cat: 'acid', abv: 0,
       sweet: 4.0, acid: 5.0, bitter: 0.4, aroma: 3.0, body: 1.6,
       fam: ['莓果'], tags: { 莓果: 5.0 },
+      max: 180,
       note: '红色果香，酸中带涩，用量大了会发干'
     },
     tomato: {
       name: '番茄汁', en: 'Tomato Juice', cat: 'acid', abv: 0,
       sweet: 2.6, acid: 3.0, bitter: 0, aroma: 4.4, body: 2.8,
       fam: ['鲜味'], tags: { 番茄: 5.0, 鲜味: 4.0 },
+      max: 180,
       note: '谷氨酸带来的鲜味，是咸鲜型鸡尾酒的基底'
     },
     pineapple: {
       name: '菠萝汁', en: 'Pineapple Juice', cat: 'acid', abv: 0,
       sweet: 5.0, acid: 4.0, bitter: 0, aroma: 4.2, body: 1.8,
       fam: ['热带'], tags: { 热带: 5.0, 菠萝: 4.0 },
+      max: 180,
       note: '甜酸都强，泡沫多，热带风格的骨架'
     },
 
@@ -184,12 +188,14 @@
       name: '金巴利', en: 'Campari', cat: 'modifier', abv: 20.5,
       sweet: 6.2, acid: 0.4, bitter: 8.0, aroma: 7.0, body: 2.8,
       fam: ['苦'], tags: { 苦橙: 4.0, 大黄: 3.0, 龙胆: 4.0 },
+      max: 60,
       note: '苦橙、大黄与龙胆，苦得很直接，甜度也不低'
     },
     aperol: {
       name: '阿佩罗', en: 'Aperol', cat: 'modifier', abv: 11,
       sweet: 7.2, acid: 0.6, bitter: 5.4, aroma: 6.0, body: 1.8,
       fam: ['苦', '柑橘'], tags: { 苦橙: 4.2, 大黄: 3.0 },
+      max: 90,
       note: '比金巴利轻、甜，微苦带橙香'
     },
     amaro: {
@@ -319,6 +325,7 @@
       name: '橙汁', en: 'Orange Juice', cat: 'acid', abv: 0,
       sweet: 3.4, acid: 2.2, bitter: 0.3, aroma: 3.6, body: 1.8,
       fam: ['柑橘'], tags: { 橙: 4.4, 柑橘: 2.6 }, fresh: true,
+      max: 180,
       note: '酸度低、甜感高，主要提供果肉感和圆润度'
     },
     grenadine: {
@@ -364,7 +371,6 @@
       note: '坚果与咸鲜，低酒精度，能给烈酒型酒做出干爽的骨架'
     },
     cola: {"name":"可乐","en":"Cola","cat":"mixer","abv":0,"sweet":2.2,"acid":1.2,"bitter":0.8,"aroma":3.6,"body":0.4,"fam":["焦糖"],"tags":{"焦糖":3.4,"香草":2.2,"可乐":3},"carbonated":true,"note":"甜度高、带磷酸的干酸，只能直调"},
-    lemon_wedge: {"name":"柠檬角","en":"Lemon Wedge","cat":"acid","abv":0,"sweet":0.8,"acid":8.6,"bitter":0,"aroma":4.2,"body":0.8,"unit":"角","mlPerUnit":5,"max":4,"fam":["柑橘"],"tags":{"柠檬":4.6,"柑橘":2.6},"fresh":true,"note":"一角约 5 ml 汁，挤在杯口或补酸"},
     mezcal: {"name":"梅斯卡尔","en":"Mezcal","cat":"spirit","abv":45,"sweet":1.2,"acid":0,"bitter":0.3,"aroma":8,"body":3.4,"fam":["烟熏"],"tags":{"烟熏":4.6,"龙舌兰":3,"泥土":2.2},"note":"龙舌兰的烟熏版，比龙舌兰更粗粝"},
     lillet_blanc: {"name":"利莱白","en":"Lillet Blanc","cat":"modifier","abv":17,"sweet":5,"acid":0.8,"bitter":1.6,"aroma":6,"body":2.4,"fam":["蜂蜜"],"tags":{"蜂蜜":3.4,"柑橘":2.6,"花香":2},"note":"蜂蜜与柑橘，低酒精，比干味美思柔"},
     chartreuse_green: {"name":"绿查特","en":"Green Chartreuse","cat":"modifier","abv":55,"sweet":6,"acid":0,"bitter":3,"aroma":10,"body":3,"fam":["草本"],"tags":{"草本":5,"薄荷":2.6,"蜂蜜":2.4},"note":"一百多种草本，香气极强，通常只放 15–20 ml"},
@@ -431,7 +437,16 @@
     herb: { label: '香草（薄荷）', aroma: 2.2, note: '拍打后插杯，闻香更凉' },
     olive: { label: '橄榄', aroma: 0.6, note: '咸鲜，压住酒的锐角' },
     cherry: { label: '酒渍樱桃', aroma: 0.5, note: '甜香点缀' },
-    salt: { label: '盐边', aroma: 0.3, note: '咸味提果香、压苦' }
+    salt: { label: '盐边', aroma: 0.3, note: '咸味提果香、压苦' },
+    chili: { label: '辣椒', aroma: 1.2, note: '一小片辣椒，辣味停在舌尖' },
+    lime_wedge: { label: '青柠角', aroma: 1.4, note: '挤在杯口，酸香最直接' },
+    orange_slice: { label: '橙片', aroma: 1.0, note: '橙皮油与果肉，苦甜型的标配' },
+    cucumber: { label: '黄瓜片', aroma: 1.8, note: '清香，让长饮更凉' },
+    celery: { label: '芹菜', aroma: 0.8, note: '咸鲜与纤维感，血腥玛丽的骨架' },
+    coffee_bean: { label: '咖啡豆', aroma: 2.0, note: '三颗就够，闻香先于喝' },
+    cocoa: { label: '可可粉', aroma: 1.2, note: '撒在泡沫上，苦香收尾' },
+    cinnamon: { label: '肉桂棒', aroma: 1.6, note: '一圈肉桂香，配热带与甜香' },
+    bitters_dot: { label: '苦精点', aroma: 1.8, note: '点在泡沫上，苦香开场' }
   };
 
   /* ============================= 经典配方 ============================= */
