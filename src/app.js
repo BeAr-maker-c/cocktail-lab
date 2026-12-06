@@ -1028,6 +1028,22 @@
       </div>
     </section>`);
 
+    const glassLabel = (D.glasses[state.glass] || {}).label || '';
+    parts.push(`<section class="card render-card">
+      <div class="render-head">
+        <h3>这杯酒</h3>
+        <span class="render-sub">${glassLabel} · ${res.finalVol} ml</span>
+      </div>
+      <div class="render-body">
+        <div class="render-figure">${COCKTAIL_GLASS.draw(state, res, D)}</div>
+        <div class="render-stats">
+          <div><b>${res.abv}%</b><span>酒精度</span></div>
+          <div><b>${res.dilution.pct}%</b><span>化水</span></div>
+          <div><b>${res.temp}°</b><span>出杯温度</span></div>
+        </div>
+      </div>
+    </section>`);
+
     parts.push(`<section class="card">
       <h3>五维评分</h3>
       <div class="dims">
@@ -1084,6 +1100,9 @@
     </section>`);
 
     box.innerHTML = parts.join('');
+    if (window.COCKTAIL_GLASS && window.COCKTAIL_GLASS.animate) {
+      window.COCKTAIL_GLASS.animate(state, res, D);
+    }
   }
 
   function verdictOf(res) {
